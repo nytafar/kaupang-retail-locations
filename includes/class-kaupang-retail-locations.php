@@ -41,6 +41,8 @@ class Kaupang_Retail_Locations {
             add_action( 'admin_menu', array( $this, 'admin_menu' ) );
             add_action( 'admin_init', array( $this, 'register_settings' ) );
             add_action( 'admin_init', array( $this, 'handle_export_request' ) );
+            add_action( 'add_option_retail_locations_slug', array( $this, 'schedule_rewrite_flush' ) );
+            add_action( 'update_option_retail_locations_slug', array( $this, 'schedule_rewrite_flush' ) );
             add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin' ) );
             add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
             add_action( 'save_post_' . $this->post_type, array( $this, 'save_meta' ) );
@@ -61,6 +63,11 @@ class Kaupang_Retail_Locations {
             flush_rewrite_rules();
             delete_option( 'kaupang_retail_locations_flush_rewrite' );
         }
+    }
+
+    /** A new URL slug only takes effect once rewrite rules are rebuilt (next init). */
+    public function schedule_rewrite_flush() {
+        update_option( 'kaupang_retail_locations_flush_rewrite', true );
     }
 
     public function maybe_disable_single_pages() {
@@ -178,12 +185,14 @@ class Kaupang_Retail_Locations {
         add_shortcode( 'retail_locations', array( $this, 'render_stores' ) );
     }
 
+    /**
+     * Registers the front-end assets everywhere but enqueues them only on a page
+     * whose content holds a map/list block or shortcode. Templates and widgets
+     * that render one elsewhere still get them from the render callbacks.
+     */
     public function enqueue_frontend() {
         $api_key = self::get_api_key();
         if ( empty( $api_key ) ) return;
-
-        // Output hidden SVG symbols in the footer
-        add_action('wp_footer', 'kaupang_retail_locations_render_svg_symbols');
 
         $js_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/js/frontend.js';
         $css_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/css/frontend.css';
@@ -197,25 +206,32 @@ class Kaupang_Retail_Locations {
             $map_id = 'DEMO_MAP_ID';
         }
 
-        wp_enqueue_script(
-            'google-maps',
-            'https://maps.googleapis.com/maps/api/js?key=' . $api_key . '&libraries=places,marker&map_ids=' . $map_id,
-            array(),
-            null,
-            true
-        );
-
-        wp_enqueue_script(
+        wp_register_script(
             'retail-locations',
             KAUPANG_RETAIL_LOCATIONS_URI . 'assets/js/frontend.js',
-            array( 'jquery', 'google-maps' ),
+            array( 'jquery' ),
             file_exists( $js_file ) ? filemtime( $js_file ) : KAUPANG_RETAIL_LOCATIONS_VERSION,
             true
         );
 
+        // Loaded async; Google calls RetailLocationsBoot (defined in frontend.js,
+        // which this depends on so it is always printed first).
+        wp_register_script(
+            'kaupang-retail-locations-google-maps',
+            add_query_arg( array_map( 'rawurlencode', array(
+                'key'       => $api_key,
+                'libraries' => 'marker',
+                'map_ids'   => $map_id,
+                'loading'   => 'async',
+                'callback'  => 'RetailLocationsBoot',
+            ) ), 'https://maps.googleapis.com/maps/api/js' ),
+            array( 'retail-locations' ),
+            null,
+            array( 'in_footer' => true, 'strategy' => 'async' )
+        );
+
         wp_localize_script( 'retail-locations', 'retailLocations', array(
             'ajaxurl'         => admin_url( 'admin-ajax.php' ),
-            'apiKey'          => $api_key,
             'mapId'           => $map_id,
             'showViewDetails' => apply_filters( 'kaupang/retail-locations/show_view_details', true ),
             // Strings used by the map info window — translated server-side so the
@@ -229,12 +245,39 @@ class Kaupang_Retail_Locations {
             ),
         ));
 
-        wp_enqueue_style(
+        wp_register_style(
             'retail-locations',
             KAUPANG_RETAIL_LOCATIONS_URI . 'assets/css/frontend.css',
             array(),
             file_exists( $css_file ) ? filemtime( $css_file ) : KAUPANG_RETAIL_LOCATIONS_VERSION
         );
+
+        if ( $this->page_has_locations() ) {
+            $this->enqueue_assets();
+        }
+    }
+
+    /** Whether the queried page's own content holds one of our blocks or shortcodes. */
+    public function page_has_locations() {
+        $post = get_post();
+        if ( ! is_singular() || ! $post ) {
+            return false;
+        }
+
+        return has_block( 'retail-locations/map', $post ) || has_block( 'retail-locations/stores', $post )
+            || has_shortcode( $post->post_content, 'retail_locations_map' ) || has_shortcode( $post->post_content, 'retail_locations' );
+    }
+
+    /** Enqueue the registered front-end assets; a no-op without an API key (nothing registered). */
+    public function enqueue_assets() {
+        if ( ! wp_script_is( 'retail-locations', 'registered' ) ) {
+            return;
+        }
+
+        wp_enqueue_script( 'kaupang-retail-locations-google-maps' );
+        wp_enqueue_style( 'retail-locations' );
+        // Hidden SVG symbols the list and info windows <use>.
+        add_action( 'wp_footer', 'kaupang_retail_locations_render_svg_symbols' );
     }
 
     public function enqueue_block_editor() {
@@ -264,11 +307,12 @@ class Kaupang_Retail_Locations {
         global $post_type;
         if ( $post_type !== $this->post_type ) return;
 
+        // Only the location editor has a map (the meta box preview).
         $api_key = self::get_api_key();
-        if ( ! empty( $api_key ) ) {
+        if ( ! empty( $api_key ) && in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
             wp_enqueue_script(
-                'google-maps',
-                'https://maps.googleapis.com/maps/api/js?key=' . $api_key . '&libraries=places',
+                'kaupang-retail-locations-admin-google-maps',
+                add_query_arg( 'key', rawurlencode( $api_key ), 'https://maps.googleapis.com/maps/api/js' ),
                 array(),
                 null,
                 true
@@ -315,9 +359,9 @@ class Kaupang_Retail_Locations {
     }
 
     public function register_settings() {
-        register_setting( 'retail_locations', 'retail_locations_api_key' );
-        register_setting( 'retail_locations', 'retail_locations_slug' );
-        register_setting( 'retail_locations', 'retail_locations_map_id' );
+        register_setting( 'retail_locations', 'retail_locations_api_key', array( 'sanitize_callback' => 'sanitize_text_field' ) );
+        register_setting( 'retail_locations', 'retail_locations_slug', array( 'sanitize_callback' => 'sanitize_title' ) );
+        register_setting( 'retail_locations', 'retail_locations_map_id', array( 'sanitize_callback' => 'sanitize_text_field' ) );
     }
 
     public function settings_page() {
@@ -357,7 +401,7 @@ class Kaupang_Retail_Locations {
 
     public function handle_export_request() {
         // Handle export action early, before any HTML output
-        if ( isset( $_POST['retail_locations_export'] ) && check_admin_referer( 'kaupang_retail_locations_export_taxonomies' ) ) {
+        if ( isset( $_POST['retail_locations_export'] ) && current_user_can( 'manage_options' ) && check_admin_referer( 'kaupang_retail_locations_export_taxonomies' ) ) {
             $this->export_taxonomies();
             exit;
         }
@@ -768,8 +812,22 @@ class Kaupang_Retail_Locations {
     }
 
     public function ajax_get_stores() {
-        $category = isset( $_POST['category'] ) ? sanitize_text_field( $_POST['category'] ) : '';
-        
+        $category = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';
+
+        wp_send_json_success( array( 'markers' => $this->get_markers( $category ) ) );
+    }
+
+    /**
+     * Map pins for published locations. Text fields go out as plain text (entities
+     * decoded); frontend.js escapes them when it builds the info window. A location
+     * with an address but no saved coordinates is included with null lat/lng so the
+     * browser geocodes it instead of dropping it from the map.
+     */
+    public function get_markers( $category = '' ) {
+        $text = function ( $value ) {
+            return html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' );
+        };
+
         $args = array(
             'post_type'      => $this->post_type,
             'posts_per_page' => -1,
@@ -791,31 +849,33 @@ class Kaupang_Retail_Locations {
 
         while ( $query->have_posts() ) {
             $query->the_post();
-            $lat = get_post_meta( get_the_ID(), '_location_lat', true );
-            $lng = get_post_meta( get_the_ID(), '_location_lng', true );
-            
-            if ( $lat && $lng ) {
+            $lat     = get_post_meta( get_the_ID(), '_location_lat', true );
+            $lng     = get_post_meta( get_the_ID(), '_location_lng', true );
+            $address = (string) get_post_meta( get_the_ID(), '_location_address', true );
+            $has_pin = $lat && $lng;
+
+            if ( $has_pin || '' !== trim( $address ) ) {
                 $categories = get_the_terms( get_the_ID(), 'location_category' );
                 $cat_names = array();
                 $cat_slugs = array();
                 if ( $categories && ! is_wp_error( $categories ) ) {
-                    $cat_names = array_values( wp_list_pluck( $categories, 'name' ) );
+                    $cat_names = array_map( $text, array_values( wp_list_pluck( $categories, 'name' ) ) );
                     $cat_slugs = array_values( wp_list_pluck( $categories, 'slug' ) );
                 }
 
-                $hours = get_post_meta( get_the_ID(), '_location_hours', true );
-                if ( ! is_array( $hours ) ) {
-                    $hours = array();
-                } else {
-                    $hours = array_values( $hours );
+                $hours = array();
+                foreach ( (array) get_post_meta( get_the_ID(), '_location_hours', true ) as $hour ) {
+                    if ( is_array( $hour ) ) {
+                        $hours[] = array_map( $text, $hour );
+                    }
                 }
-                
+
                 $markers[] = array(
                     'id'         => get_the_ID(),
-                    'title'      => get_the_title(),
-                    'lat'        => floatval( $lat ),
-                    'lng'        => floatval( $lng ),
-                    'address'    => get_post_meta( get_the_ID(), '_location_address', true ),
+                    'title'      => $text( get_the_title() ),
+                    'lat'        => $has_pin ? floatval( $lat ) : null,
+                    'lng'        => $has_pin ? floatval( $lng ) : null,
+                    'address'    => $text( $address ),
                     'link'       => get_permalink(),
                     'categories' => $cat_names,
                     'categorySlugs' => $cat_slugs,
@@ -826,7 +886,7 @@ class Kaupang_Retail_Locations {
         }
         wp_reset_postdata();
 
-        wp_send_json_success( array( 'markers' => $markers ) );
+        return $markers;
     }
 
     public function render_map( $atts ) {
@@ -848,7 +908,11 @@ class Kaupang_Retail_Locations {
             'scrollwheel'    => $atts['scrollwheel'] === 'yes',
             'mobileDraggable' => $atts['mobile_draggable'] === 'yes',
             'sticky'         => $atts['sticky'] === 'yes',
+            // Pins ship with the page (and its page cache) instead of a POST to admin-ajax per view.
+            'markers'        => $this->get_markers( $atts['category'] ),
         );
+
+        $this->enqueue_assets();
 
         $wrapper_class = 'retail-locations-map';
         if ( $atts['sticky'] === 'yes' ) {
@@ -857,7 +921,7 @@ class Kaupang_Retail_Locations {
 
         ob_start();
         ?>
-        <div class="<?php echo esc_attr( $wrapper_class ); ?>" data-settings="<?php echo esc_attr( json_encode( $settings ) ); ?>">
+        <div class="<?php echo esc_attr( $wrapper_class ); ?>" data-settings="<?php echo esc_attr( wp_json_encode( $settings ) ); ?>">
             <div class="retail-locations-map-canvas" style="width:<?php echo esc_attr( $atts['width'] ); ?>;height:<?php echo esc_attr( $atts['height'] ); ?>;"></div>
         </div>
         <?php
@@ -896,7 +960,12 @@ class Kaupang_Retail_Locations {
         }
 
         $query = new WP_Query( $args );
-        
+        if ( $atts['show_image'] === 'yes' ) {
+            update_post_thumbnail_cache( $query ); // one query for all thumbnails, not one per location
+        }
+
+        $this->enqueue_assets();
+
         if ( $atts['group_by_area'] === 'yes' ) {
             return $this->render_stores_grouped_by_area( $query, $atts );
         }
@@ -1169,7 +1238,7 @@ class Kaupang_Retail_Locations {
                         </a>
                     <?php endif; ?>
                     <?php if ( $instagram ) : ?>
-                        <a href="https://instagram.com/<?php echo esc_attr( $instagram ); ?>" class="retail-location-link retail-location-link--instagram" target="_blank" rel="noopener noreferrer">
+                        <a href="<?php echo esc_url( 'https://instagram.com/' . rawurlencode( $instagram ) ); ?>" class="retail-location-link retail-location-link--instagram" target="_blank" rel="noopener noreferrer">
                             <?php echo kaupang_retail_locations_icon_instagram(); ?>
                             <span><?php echo esc_html( $instagram ); ?></span>
                         </a>

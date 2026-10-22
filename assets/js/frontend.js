@@ -9,8 +9,18 @@
         geocodeQueue: [],
         isGeocoding: false,
         mapId: null, // Will be set from localized data
+        initialized: false,
+
+        // Escape plain text for the info window HTML (the server sends text, not HTML).
+        esc: function (value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+                return '&#' + c.charCodeAt(0) + ';';
+            });
+        },
 
         init: function () {
+            if (this.initialized) return;
+            this.initialized = true;
             this.mapId = retailLocations.mapId || 'DEMO_MAP_ID';
 
             // Detect Apple devices (iPhone, iPad, Mac) and add class
@@ -59,7 +69,11 @@
                     $container.data('map', map);
                     $container.data('initialized', true);
 
-                    self.loadMarkers(map, settings.category);
+                    if (settings.markers) {
+                        self.addMarkers(map, settings.markers);
+                    } else {
+                        self.loadMarkers(map, settings.category);
+                    }
                 } catch (error) {
                     console.error('Failed to initialize map:', error);
                 }
@@ -158,6 +172,7 @@
 
         createMarker: function (map, data, bounds) {
             var self = this;
+            var esc = self.esc;
             var position = { lat: parseFloat(data.lat), lng: parseFloat(data.lng) };
 
             // AdvancedMarkerElement usage — custom SVG pin keyed to category
@@ -174,7 +189,7 @@
             if (data.categories && data.categories.length > 0) {
                 categoryHtml = '<div class="retail-locations-info-tags">';
                 data.categories.forEach(function (cat) {
-                    categoryHtml += '<span class="retail-locations-info-tag">' + cat + '</span>';
+                    categoryHtml += '<span class="retail-locations-info-tag">' + esc(cat) + '</span>';
                 });
                 categoryHtml += '</div>';
             }
@@ -186,8 +201,8 @@
                 data.hours.forEach(function (hour) {
                     if (hour.day || hour.open) {
                         hoursHtml += '<div class="retail-locations-info-hour">' +
-                            '<span class="hour-day">' + hour.day + '</span> ' +
-                            '<span class="hour-time">' + hour.open + ' – ' + hour.close + '</span>' +
+                            '<span class="hour-day">' + esc(hour.day) + '</span> ' +
+                            '<span class="hour-time">' + esc(hour.open) + ' – ' + esc(hour.close) + '</span>' +
                             '</div>';
                     }
                 });
@@ -206,11 +221,11 @@
             // Map links: "Kart: (icon) Google  (icon) Apple"
             var mapIconsHtml = '<div class="retail-locations-info-map-links">' +
                 '<span class="retail-locations-info-map-label">' + (t.mapLabel || 'Map:') + '</span>' +
-                '<a href="' + googleMapsUrl + '" class="retail-locations-info-map-icon" target="_blank" rel="noopener noreferrer" aria-label="' + (t.openInGoogleMaps || 'Open in Google Maps') + '">' +
+                '<a href="' + esc(googleMapsUrl) + '" class="retail-locations-info-map-icon" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t.openInGoogleMaps || 'Open in Google Maps') + '">' +
                 '<svg class="retail-locations-icon retail-locations-icon--google-maps" width="1em" height="1em" aria-hidden="true"><use href="#retail-icon-google-maps"></use></svg>' +
                 '<span>Google</span>' +
                 '</a>' +
-                '<a href="' + appleMapsUrl + '" class="retail-locations-info-map-icon" target="_blank" rel="noopener noreferrer" aria-label="' + (t.openInAppleMaps || 'Open in Apple Maps') + '">' +
+                '<a href="' + esc(appleMapsUrl) + '" class="retail-locations-info-map-icon" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t.openInAppleMaps || 'Open in Apple Maps') + '">' +
                 '<svg class="retail-locations-icon retail-locations-icon--apple" width="1em" height="1em" aria-hidden="true"><use href="#retail-icon-apple"></use></svg>' +
                 '<span>Apple</span>' +
                 '</a>' +
@@ -220,16 +235,16 @@
             // single-page body) and the global toggle is on. Note: wp_localize_script
             // casts booleans to strings ("1"/""), so test truthiness, not !== false.
             var showViewDetails = !!retailLocations.showViewDetails && retailLocations.showViewDetails !== '0';
-            var viewDetailsLink = (showViewDetails && data.hasDetails && data.link) ? ' <a href="' + data.link + '" class="retail-locations-info-link-secondary" style="margin-left:8px;font-size:0.9em;">' + (t.viewDetails || 'View Details') + '</a>' : '';
+            var viewDetailsLink = (showViewDetails && data.hasDetails && data.link) ? ' <a href="' + esc(data.link) + '" class="retail-locations-info-link-secondary" style="margin-left:8px;font-size:0.9em;">' + esc(t.viewDetails || 'View Details') + '</a>' : '';
 
             var infoContent = '<div class="retail-locations-info">' +
-                '<h4>' + data.title + '</h4>' +
+                '<h4>' + esc(data.title) + '</h4>' +
                 categoryHtml +
-                (data.address ? '<p class="retail-locations-info-address">' + data.address + '</p>' : '') +
+                (data.address ? '<p class="retail-locations-info-address">' + esc(data.address) + '</p>' : '') +
                 hoursHtml +
                 mapIconsHtml +
                 '<div class="retail-locations-info-actions">' +
-                '<a href="' + directionsUrl + '" class="retail-locations-info-link" target="_blank" rel="noopener noreferrer">' + (t.getDirections || 'Get Directions') + '</a>' +
+                '<a href="' + esc(directionsUrl) + '" class="retail-locations-info-link" target="_blank" rel="noopener noreferrer">' + esc(t.getDirections || 'Get Directions') + '</a>' +
                 viewDetailsLink +
                 '</div>' +
                 '</div>';
@@ -240,19 +255,20 @@
                 ariaLabel: data.title
             });
 
-            marker.addListener('click', function () {
+            var open = function () {
                 self.closeAllInfoWindows();
                 infoWindow.open({
                     anchor: marker,
                     map: map,
                 });
-            });
+            };
+            marker.addEventListener('gmp-click', open);
 
-            self.markers.push({ marker: marker, infoWindow: infoWindow });
+            self.markers.push({ marker: marker, infoWindow: infoWindow, open: open });
 
             // Store by ID for external access
             if (data.id) {
-                self.markersMap[data.id] = { marker: marker, infoWindow: infoWindow };
+                self.markersMap[data.id] = { marker: marker, infoWindow: infoWindow, open: open };
             }
 
             if (bounds) {
@@ -342,7 +358,7 @@
                 // Nudge the view up so the pin sits below centre. panBy's y axis
                 // runs north->south, so a negative y shifts the pin downward.
                 map.panBy(0, -Math.round(map.getDiv().offsetHeight * this.pinOffsetRatio));
-                google.maps.event.trigger(item.marker, 'click');
+                item.open();
             }
         },
 
@@ -460,17 +476,24 @@
         }
     };
 
-    $(document).ready(function () {
-        // Google Maps API should be available by now since we removed loading=async
-        if (typeof google !== 'undefined' && typeof google.maps !== 'undefined') {
+    // Maps loads async (loading=async) and calls this when ready. Import the
+    // libraries we use so google.maps.Map/Geocoder/marker are all populated.
+    window.RetailLocationsBoot = function () {
+        var libs = ['maps', 'marker', 'geocoding'];
+        var ready = google.maps.importLibrary
+            ? Promise.all(libs.map(function (lib) { return google.maps.importLibrary(lib); }))
+            : Promise.resolve();
+        ready.then(function () {
+            $(function () { RetailLocations.init(); });
+        }, function (error) {
+            console.error('Failed to load Google Maps libraries:', error);
+        });
+    };
+
+    // Maps already present (loaded by someone else): start on DOM ready.
+    $(function () {
+        if (typeof google !== 'undefined' && google.maps && google.maps.Map) {
             RetailLocations.init();
-        } else {
-            // Fallback for cases where script might not be loaded yet
-            $(window).on('load', function () {
-                if (typeof google !== 'undefined' && typeof google.maps !== 'undefined') {
-                    RetailLocations.init();
-                }
-            });
         }
     });
 
