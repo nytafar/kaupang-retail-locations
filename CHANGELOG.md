@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-10-22
+
 ### Changed
 - Google Maps, `frontend.js`, `frontend.css` and the SVG icon sprite load only on pages whose content holds a map/list
   block or shortcode (render callbacks enqueue as a fallback for templates). They used to load on every front-end page:

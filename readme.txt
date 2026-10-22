@@ -4,7 +4,7 @@ Tags: store locator, google maps, locations, stores, map
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,32 @@ Yes. Add `category="your-category-slug"` to either the map or stores shortcode/b
 6. Settings page with Google Maps API configuration
 
 == Changelog ==
+
+= 3.1.0 – 2026-10-22 =
+
+**Changed**
+* Google Maps, `frontend.js`, `frontend.css` and the SVG icon sprite load only on pages whose content holds a map/list
+  block or shortcode (render callbacks enqueue as a fallback for templates). They used to load on every front-end page:
+  ~410 KB and a ~140 ms long task on pages with no map.
+* Maps loads async (`loading=async` + `RetailLocationsBoot` callback, handle `kaupang-retail-locations-google-maps`)
+  and without the unused `places` library; the admin loads it only on the location editor (handle
+  `kaupang-retail-locations-admin-google-maps`).
+* Map pins ship with the page in `data-settings.markers` instead of an uncached admin-ajax POST per view
+  (300–390 ms each). The `retail_locations_get_stores` action stays as the fallback.
+* Marker clicks use `gmp-click`; `RetailLocations.markersMap[id].open()` opens a pin's info window.
+* `localize` data no longer carries the unused `apiKey`.
+
+**Fixed**
+* Locations with an address but no coordinates appear on the map again (the browser geocodes them); they were dropped
+  server-side, so their list links did nothing.
+* Info window text is escaped, and titles with `&` or `’` no longer show as HTML entities.
+* Changing the URL slug setting rebuilds rewrite rules; the slug, API key and Map ID settings are sanitized.
+* The taxonomy export checks `manage_options`, not only the nonce.
+* The location list primes thumbnails in one query.
+
+**Added**
+* `uninstall.php` (removes the slug, Map ID and flush flag; keeps the API key, which kaupang-wholesale reads, and all
+  content) and `tools/check.php`, which asserts nothing is enqueued on a page without a map.
 
 = 3.0.0 – 2026-09-29 =
 
