@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Both blocks moved to `blocks/<name>/block.json`, apiVersion 3 (WP 7.1 deprecation, iframed editor), with `version`;
+  the editor wraps them in `useBlockProps`. Saved content is unchanged (dynamic, self-closing). Core enqueues
+  `frontend.css`, `frontend.js` and Maps where a block renders; shortcodes enqueue from their callbacks. The
+  `has_block`/`has_shortcode` check on every page is gone.
+- Boot is `Kaupang\RetailLocations\Plugin`: a guest page without a map loads 2 PHP files (was 4); the main class and
+  icons load on first use. Guests' CPT/taxonomy labels are translated only on location pages, so the nb_NO catalogue
+  no longer loads on every page.
+- `retail_locations_api_key` and `retail_locations_map_id` are no longer autoloaded (migrated on the next wp-admin
+  load; new rows written with explicit autoload).
+- Admin assets load only on the location editor; the blocks' editor script and style only in the post editor of
+  `page` and `post` (filter `kaupang/retail-locations/block_post_types`).
+
+### Added
+- `tools/load-budget.php` and a README "Load map"; `tools/check.php` covers boot, blocks, REST, admin screens and the
+  budget.
+
 ## [3.1.0] - 2026-10-22
 
 ### Changed

@@ -163,11 +163,12 @@ Yes. Use WordPress's built-in XML import/export functionality.
 Yes. Use the shortcodes in any page builder that supports them, or use the Gutenberg blocks.
 
 **Does it load Google Maps on every page?**
-No. Maps, the script and the stylesheet load only on a page whose content holds one of the blocks or shortcodes,
-and Maps loads async. A theme template or widget that renders them outside the page content still gets the assets
-from the render callback, but the stylesheet then prints in the footer. Map pins ship inside the page (the
-`retail_locations_get_stores` AJAX action stays as a fallback), so a location edit shows up when the page cache expires.
-Check it with `gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`.
+No. Maps, the script and the stylesheet load only where a map or list renders: the blocks declare them in
+`block.json` (`style`, `viewScript`) and core enqueues them when the block renders; the shortcodes enqueue them from
+their callbacks. WordPress 6.9+ moves a stylesheet enqueued during the render into `<head>` on classic themes. Maps
+loads async. Map pins ship inside the page (the `retail_locations_get_stores` AJAX action stays as a fallback), so a
+location edit shows up when the page cache expires. Check it with
+`gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`.
 
 **Can I customize the appearance?**
 Yes. The plugin uses standard WordPress classes and can be styled with custom CSS.
@@ -204,6 +205,25 @@ Major update with new Gutenberg blocks, sticky maps, and improved UX.
 For support, documentation, and updates:
 - Website: [https://jellum.net](https://jellum.net)
 - GitHub: [Report issues and contribute](https://github.com/nytafar/kaupang-retail-locations)
+
+## Load map
+
+Boot (`includes/Plugin.php`) registers hooks, the CPT, the taxonomies, both blocks and the shortcodes on `init` in every
+context, and loads nothing else. `includes/class-kaupang-retail-locations.php` and `includes/icons.php` load on first
+use, through `kaupang_retail_locations()` or a `[Plugin::class, …]` callback (forwarded by `__callStatic`).
+
+| Context | PHP files | Assets | Autoloaded options |
+|---|---|---|---|
+| Guest page without a map or list | main, `Plugin` (2) | none | none (`retail_locations_slug` once the setting is saved: the rewrite slug, read on every `init`) |
+| Guest page with the map or list block, or a shortcode | + main class, `icons.php`, nb_NO catalogue (5) | `retail-locations` (frontend.js + frontend.css), Google Maps (async), SVG sprite in the footer | as above |
+| Guest location archive, term archive or single | 2 + nb_NO catalogue (labels translated on `wp`; elsewhere guests keep core default labels, which they never see) | none | as above |
+| wp-admin | + main class on `admin_init` | location editor only (`post.php`/`post-new.php` for `retail_location`): admin.js, admin.css, Maps. Post editor of `page`/`post` only (filter `kaupang/retail-locations/block_post_types`): the blocks' `editorScript`/`editorStyle` | — |
+| admin-ajax | main class only for `retail_locations_get_stores`, area term saves and location saves | — | — |
+| REST, cron, CLI | 2 for guests (Store API calls included); logged-in REST and CLI add the nb_NO catalogue (translated labels) | — | — |
+
+`retail_locations_api_key` and `retail_locations_map_id` are not autoloaded (read where a map renders, in the location
+editor, and by kaupang-wholesale's geocoding). The upgrade routine runs on `admin_init` of wp-admin screens, so a
+version bump moves existing rows on the next wp-admin page load. Budget: `tools/load-budget.php`.
 
 ## Releasing
 

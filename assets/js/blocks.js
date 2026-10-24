@@ -7,6 +7,7 @@
     var el = element.createElement;
     var __ = i18n.__;
     var InspectorControls = blockEditor.InspectorControls;
+    var useBlockProps = blockEditor.useBlockProps;
     var PanelBody = components.PanelBody;
     var TextControl = components.TextControl;
     var SelectControl = components.SelectControl;
@@ -14,6 +15,7 @@
 
     // Map Block
     blocks.registerBlockType('retail-locations/map', {
+        apiVersion: 3,
         title: __('Locations Map', 'kaupang-retail-locations'),
         icon: 'location-alt',
         category: 'widgets',
@@ -31,7 +33,7 @@
             var attributes = props.attributes;
             var setAttributes = props.setAttributes;
 
-            return el('div', { className: 'retail-locations-block-wrapper' },
+            return el('div', useBlockProps({ className: 'retail-locations-block-wrapper' }),
                 el(InspectorControls, {},
                     el(PanelBody, { title: __('Map Settings', 'kaupang-retail-locations'), initialOpen: true },
                         el(TextControl, {
@@ -99,6 +101,7 @@
 
     // Stores List Block
     blocks.registerBlockType('retail-locations/stores', {
+        apiVersion: 3,
         title: __('Locations List', 'kaupang-retail-locations'),
         icon: 'list-view',
         category: 'widgets',
@@ -122,7 +125,7 @@
             var isGrouped = attributes.group_by_area === 'yes' || attributes.group_by_category === 'yes';
             var isCollapsible = attributes.collapsible === 'yes';
 
-            return el('div', { className: 'retail-locations-block-wrapper' },
+            return el('div', useBlockProps({ className: 'retail-locations-block-wrapper' }),
                 el(InspectorControls, {},
                     el(PanelBody, { title: __('List Settings', 'kaupang-retail-locations'), initialOpen: true },
                         el(TextControl, {

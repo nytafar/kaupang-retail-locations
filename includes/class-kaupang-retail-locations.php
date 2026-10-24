@@ -12,7 +12,6 @@ class Kaupang_Retail_Locations {
     private static $instance = null;
     
     public $post_type = 'retail_location';
-    public $post_slug = 'location';
 
     public static function get_instance() {
         if ( null === self::$instance ) {
@@ -21,178 +20,22 @@ class Kaupang_Retail_Locations {
         return self::$instance;
     }
 
-    private function __construct() {
-        add_action( 'init', array( $this, 'load_textdomain' ) );
-        add_action( 'init', array( $this, 'register_post_type' ) );
-        add_action( 'init', array( $this, 'register_taxonomies' ) );
-        add_action( 'init', array( $this, 'register_blocks' ) );
-        add_action( 'init', array( $this, 'register_shortcodes' ) );
-        add_action( 'init', array( $this, 'maybe_flush_rewrite' ) );
-        add_action( 'init', array( $this, 'maybe_disable_single_pages' ) );
-        add_filter( 'kaupang/retail-locations/maps_api_key', array( $this, 'default_api_key' ), 5 );
-        
-        add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend' ) );
-        add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor' ) );
-        
-        add_action( 'wp_ajax_retail_locations_get_stores', array( $this, 'ajax_get_stores' ) );
-        add_action( 'wp_ajax_nopriv_retail_locations_get_stores', array( $this, 'ajax_get_stores' ) );
-        
-        if ( is_admin() ) {
-            add_action( 'admin_menu', array( $this, 'admin_menu' ) );
-            add_action( 'admin_init', array( $this, 'register_settings' ) );
-            add_action( 'admin_init', array( $this, 'handle_export_request' ) );
-            add_action( 'add_option_retail_locations_slug', array( $this, 'schedule_rewrite_flush' ) );
-            add_action( 'update_option_retail_locations_slug', array( $this, 'schedule_rewrite_flush' ) );
-            add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin' ) );
-            add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
-            add_action( 'save_post_' . $this->post_type, array( $this, 'save_meta' ) );
-            
-            add_action( 'location_area_add_form_fields', array( $this, 'area_add_fields' ) );
-            add_action( 'location_area_edit_form_fields', array( $this, 'area_edit_fields' ) );
-            add_action( 'created_location_area', array( $this, 'save_area_meta' ) );
-            add_action( 'edited_location_area', array( $this, 'save_area_meta' ) );
-        }
-    }
-
-    public function load_textdomain() {
-        load_plugin_textdomain( 'kaupang-retail-locations', false, dirname( plugin_basename( KAUPANG_RETAIL_LOCATIONS_FILE ) ) . '/languages' );
-    }
-
-    public function maybe_flush_rewrite() {
-        if ( get_option( 'kaupang_retail_locations_flush_rewrite' ) ) {
-            flush_rewrite_rules();
-            delete_option( 'kaupang_retail_locations_flush_rewrite' );
-        }
-    }
-
-    /** A new URL slug only takes effect once rewrite rules are rebuilt (next init). */
-    public function schedule_rewrite_flush() {
-        update_option( 'kaupang_retail_locations_flush_rewrite', true );
-    }
-
-    public function maybe_disable_single_pages() {
-        if ( ! apply_filters( 'kaupang/retail-locations/enable_single_pages', true ) ) {
-            add_action( 'template_redirect', array( $this, 'redirect_single_pages' ) );
-        }
-    }
-
-    public function redirect_single_pages() {
-        // Keep single pages for locations that actually have details to show;
-        // send detail-less ones home so there's no empty page behind a link.
-        if ( is_singular( $this->post_type ) && ! $this->location_has_details( get_queried_object_id() ) ) {
-            wp_redirect( home_url(), 301 );
-            exit;
-        }
-    }
-
-    public function register_post_type() {
-        $slug = get_option( 'retail_locations_slug', 'location' );
-        $this->post_slug = $slug ?: 'location';
-
-        $labels = array(
-            'name'               => __( 'Retail Locations', 'kaupang-retail-locations' ),
-            'singular_name'      => __( 'Location', 'kaupang-retail-locations' ),
-            'menu_name'          => __( 'Retail Locations', 'kaupang-retail-locations' ),
-            'add_new'            => __( 'Add New', 'kaupang-retail-locations' ),
-            'add_new_item'       => __( 'Add New Location', 'kaupang-retail-locations' ),
-            'edit_item'          => __( 'Edit Location', 'kaupang-retail-locations' ),
-            'new_item'           => __( 'New Location', 'kaupang-retail-locations' ),
-            'view_item'          => __( 'View Location', 'kaupang-retail-locations' ),
-            'all_items'          => __( 'All Locations', 'kaupang-retail-locations' ),
-            'search_items'       => __( 'Search Locations', 'kaupang-retail-locations' ),
-            'not_found'          => __( 'No locations found.', 'kaupang-retail-locations' ),
-            'not_found_in_trash' => __( 'No locations found in Trash.', 'kaupang-retail-locations' ),
-        );
-
-        register_post_type( $this->post_type, array(
-            'labels'              => $labels,
-            'public'              => true,
-            'has_archive'         => true,
-            'show_in_rest'        => true,
-            'menu_icon'           => 'dashicons-location',
-            'menu_position'       => 20,
-            'supports'            => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
-            'rewrite'             => array( 'slug' => $this->post_slug, 'with_front' => false ),
-        ));
-    }
-
-    public function register_taxonomies() {
-        register_taxonomy( 'location_category', $this->post_type, array(
-            'labels' => array(
-                'name'          => __( 'Categories', 'kaupang-retail-locations' ),
-                'singular_name' => __( 'Category', 'kaupang-retail-locations' ),
-                'search_items'  => __( 'Search Categories', 'kaupang-retail-locations' ),
-                'all_items'     => __( 'All Categories', 'kaupang-retail-locations' ),
-                'edit_item'     => __( 'Edit Category', 'kaupang-retail-locations' ),
-                'add_new_item'  => __( 'Add New Category', 'kaupang-retail-locations' ),
-            ),
-            'hierarchical'      => true,
-            'show_in_rest'      => true,
-            'show_admin_column' => true,
-            'rewrite'           => array( 'slug' => 'location-category' ),
-        ));
-
-        register_taxonomy( 'location_area', $this->post_type, array(
-            'labels' => array(
-                'name'          => __( 'Areas', 'kaupang-retail-locations' ),
-                'singular_name' => __( 'Area', 'kaupang-retail-locations' ),
-                'search_items'  => __( 'Search Areas', 'kaupang-retail-locations' ),
-                'all_items'     => __( 'All Areas', 'kaupang-retail-locations' ),
-                'edit_item'     => __( 'Edit Area', 'kaupang-retail-locations' ),
-                'add_new_item'  => __( 'Add New Area', 'kaupang-retail-locations' ),
-            ),
-            'hierarchical'      => true,
-            'show_in_rest'      => true,
-            'show_admin_column' => true,
-            'rewrite'           => array( 'slug' => 'location-area' ),
-        ));
-    }
-
-    public function register_blocks() {
-        register_block_type( 'retail-locations/map', array(
-            'attributes' => array(
-                'category'       => array( 'type' => 'string', 'default' => '' ),
-                'width'          => array( 'type' => 'string', 'default' => '100%' ),
-                'height'         => array( 'type' => 'string', 'default' => '500px' ),
-                'map_controls'   => array( 'type' => 'string', 'default' => 'yes' ),
-                'scrollwheel'    => array( 'type' => 'string', 'default' => 'no' ),
-                'mobile_draggable' => array( 'type' => 'string', 'default' => 'no' ),
-                'sticky'         => array( 'type' => 'string', 'default' => 'no' ),
-            ),
-            'render_callback' => array( $this, 'render_map' ),
-        ));
-
-        register_block_type( 'retail-locations/stores', array(
-            'attributes' => array(
-                'category'            => array( 'type' => 'string', 'default' => '' ),
-                'posts_per_page'      => array( 'type' => 'string', 'default' => '-1' ),
-                'layout'              => array( 'type' => 'string', 'default' => 'fullwidth' ),
-                'show_hours'          => array( 'type' => 'string', 'default' => 'yes' ),
-                'show_contact'        => array( 'type' => 'string', 'default' => 'yes' ),
-                'show_description'    => array( 'type' => 'string', 'default' => 'yes' ),
-                'show_image'          => array( 'type' => 'string', 'default' => 'yes' ),
-                'group_by_category'   => array( 'type' => 'string', 'default' => 'no' ),
-                'group_by_area'       => array( 'type' => 'string', 'default' => 'no' ),
-                'collapsible'         => array( 'type' => 'string', 'default' => 'no' ),
-                'exclusive_accordion' => array( 'type' => 'string', 'default' => 'no' ),
-            ),
-            'render_callback' => array( $this, 'render_stores' ),
-        ));
-    }
-
-    public function register_shortcodes() {
-        add_shortcode( 'retail_locations_map', array( $this, 'render_map' ) );
-        add_shortcode( 'retail_locations', array( $this, 'render_stores' ) );
-    }
+    /** Hooks live in Kaupang\RetailLocations\Plugin; this class loads when one of them fires. */
+    private function __construct() {}
 
     /**
-     * Registers the front-end assets everywhere but enqueues them only on a page
-     * whose content holds a map/list block or shortcode. Templates and widgets
-     * that render one elsewhere still get them from the render callbacks.
+     * Registers the front-end handles (block.json `style` + `viewScript`, and the shortcodes). Called from the
+     * render callbacks, so nothing is registered, and no option read, on a page without a map or list. Without
+     * a Maps key nothing is registered and the blocks render unstyled, as before.
      */
-    public function enqueue_frontend() {
+    public function register_assets() {
+        if ( wp_script_is( 'retail-locations', 'registered' ) ) {
+            return true;
+        }
         $api_key = self::get_api_key();
-        if ( empty( $api_key ) ) return;
+        if ( empty( $api_key ) ) {
+            return false;
+        }
 
         $js_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/js/frontend.js';
         $css_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/css/frontend.css';
@@ -252,64 +95,47 @@ class Kaupang_Retail_Locations {
             file_exists( $css_file ) ? filemtime( $css_file ) : KAUPANG_RETAIL_LOCATIONS_VERSION
         );
 
-        if ( $this->page_has_locations() ) {
-            $this->enqueue_assets();
-        }
-    }
-
-    /** Whether the queried page's own content holds one of our blocks or shortcodes. */
-    public function page_has_locations() {
-        $post = get_post();
-        if ( ! is_singular() || ! $post ) {
-            return false;
-        }
-
-        return has_block( 'retail-locations/map', $post ) || has_block( 'retail-locations/stores', $post )
-            || has_shortcode( $post->post_content, 'retail_locations_map' ) || has_shortcode( $post->post_content, 'retail_locations' );
-    }
-
-    /** Enqueue the registered front-end assets; a no-op without an API key (nothing registered). */
-    public function enqueue_assets() {
-        if ( ! wp_script_is( 'retail-locations', 'registered' ) ) {
-            return;
-        }
-
-        wp_enqueue_script( 'kaupang-retail-locations-google-maps' );
-        wp_enqueue_style( 'retail-locations' );
         // Hidden SVG symbols the list and info windows <use>.
         add_action( 'wp_footer', 'kaupang_retail_locations_render_svg_symbols' );
+        return true;
     }
 
-    public function enqueue_block_editor() {
-        $js_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/js/blocks.js';
-        $css_file = KAUPANG_RETAIL_LOCATIONS_DIR . 'assets/css/blocks.css';
-        
-        wp_enqueue_script(
-            'kaupang-retail-locations-blocks',
-            KAUPANG_RETAIL_LOCATIONS_URI . 'assets/js/blocks.js',
-            array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n' ),
-            file_exists( $js_file ) ? filemtime( $js_file ) : KAUPANG_RETAIL_LOCATIONS_VERSION,
-            true
-        );
+    /** Shortcodes have no block.json: register and enqueue the same handles the blocks declare. */
+    public function enqueue_assets() {
+        if ( $this->register_assets() ) {
+            wp_enqueue_script( 'kaupang-retail-locations-google-maps' );
+            wp_enqueue_style( 'retail-locations' );
+        }
+    }
 
-        // Block editor labels translate via JSON in /languages (see make-json).
-        wp_set_script_translations( 'kaupang-retail-locations-blocks', 'kaupang-retail-locations', KAUPANG_RETAIL_LOCATIONS_DIR . 'languages' );
+    /** Block render callbacks: register the handles; core enqueues them after the callback returns. */
+    public function render_map_block( $attributes ) {
+        $this->register_assets();
+        return $this->render_map( $attributes );
+    }
 
-        wp_enqueue_style(
-            'kaupang-retail-locations-blocks',
-            KAUPANG_RETAIL_LOCATIONS_URI . 'assets/css/blocks.css',
-            array(),
-            file_exists( $css_file ) ? filemtime( $css_file ) : KAUPANG_RETAIL_LOCATIONS_VERSION
-        );
+    public function render_stores_block( $attributes ) {
+        $this->register_assets();
+        return $this->render_stores( $attributes );
+    }
+
+    public function shortcode_map( $atts ) {
+        $this->enqueue_assets();
+        return $this->render_map( $atts );
+    }
+
+    public function shortcode_stores( $atts ) {
+        $this->enqueue_assets();
+        return $this->render_stores( $atts );
     }
 
     public function enqueue_admin( $hook ) {
+        // Everything here serves the Location Details meta box, so only the location editor gets it.
         global $post_type;
-        if ( $post_type !== $this->post_type ) return;
+        if ( $post_type !== $this->post_type || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) return;
 
-        // Only the location editor has a map (the meta box preview).
         $api_key = self::get_api_key();
-        if ( ! empty( $api_key ) && in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+        if ( ! empty( $api_key ) ) {
             wp_enqueue_script(
                 'kaupang-retail-locations-admin-google-maps',
                 add_query_arg( 'key', rawurlencode( $api_key ), 'https://maps.googleapis.com/maps/api/js' ),
@@ -912,8 +738,6 @@ class Kaupang_Retail_Locations {
             'markers'        => $this->get_markers( $atts['category'] ),
         );
 
-        $this->enqueue_assets();
-
         $wrapper_class = 'retail-locations-map';
         if ( $atts['sticky'] === 'yes' ) {
             $wrapper_class .= ' retail-locations-map--sticky';
@@ -963,8 +787,6 @@ class Kaupang_Retail_Locations {
         if ( $atts['show_image'] === 'yes' ) {
             update_post_thumbnail_cache( $query ); // one query for all thumbnails, not one per location
         }
-
-        $this->enqueue_assets();
 
         if ( $atts['group_by_area'] === 'yes' ) {
             return $this->render_stores_grouped_by_area( $query, $atts );
@@ -1310,10 +1132,5 @@ class Kaupang_Retail_Locations {
      */
     public static function get_api_key() {
         return (string) apply_filters( 'kaupang/retail-locations/maps_api_key', get_option( 'retail_locations_api_key', '' ) );
-    }
-
-    /** Provider for the seam: a consumer that filters with an empty value gets the stored key. */
-    public function default_api_key( $key ) {
-        return '' !== (string) $key ? $key : get_option( 'retail_locations_api_key', '' );
     }
 }

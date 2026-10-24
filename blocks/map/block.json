@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "retail-locations/map",
+	"version": "3.1.0",
+	"title": "Locations Map",
+	"category": "widgets",
+	"icon": "location-alt",
+	"description": "Google Map with the published retail locations.",
+	"attributes": {
+		"category": { "type": "string", "default": "" },
+		"width": { "type": "string", "default": "100%" },
+		"height": { "type": "string", "default": "500px" },
+		"map_controls": { "type": "string", "default": "yes" },
+		"scrollwheel": { "type": "string", "default": "no" },
+		"mobile_draggable": { "type": "string", "default": "no" },
+		"sticky": { "type": "string", "default": "no" }
+	},
+	"editorScript": "kaupang-retail-locations-blocks",
+	"editorStyle": "kaupang-retail-locations-blocks",
+	"style": "retail-locations",
+	"viewScript": "kaupang-retail-locations-google-maps"
+}

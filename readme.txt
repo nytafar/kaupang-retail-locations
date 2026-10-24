@@ -43,11 +43,12 @@ Yes. Use WordPress's built-in XML import/export functionality.
 Yes. Use the shortcodes in any page builder that supports them, or use the Gutenberg blocks.
 
 **Does it load Google Maps on every page?**
-No. Maps, the script and the stylesheet load only on a page whose content holds one of the blocks or shortcodes,
-and Maps loads async. A theme template or widget that renders them outside the page content still gets the assets
-from the render callback, but the stylesheet then prints in the footer. Map pins ship inside the page (the
-`retail_locations_get_stores` AJAX action stays as a fallback), so a location edit shows up when the page cache expires.
-Check it with `gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`.
+No. Maps, the script and the stylesheet load only where a map or list renders: the blocks declare them in
+`block.json` (`style`, `viewScript`) and core enqueues them when the block renders; the shortcodes enqueue them from
+their callbacks. WordPress 6.9+ moves a stylesheet enqueued during the render into `<head>` on classic themes. Maps
+loads async. Map pins ship inside the page (the `retail_locations_get_stores` AJAX action stays as a fallback), so a
+location edit shows up when the page cache expires. Check it with
+`gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`.
 
 **Can I customize the appearance?**
 Yes. The plugin uses standard WordPress classes and can be styled with custom CSS.

@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "retail-locations/stores",
+	"version": "3.1.0",
+	"title": "Locations List",
+	"category": "widgets",
+	"icon": "list-view",
+	"description": "List of the published retail locations, optionally grouped by area or category.",
+	"attributes": {
+		"category": { "type": "string", "default": "" },
+		"posts_per_page": { "type": "string", "default": "-1" },
+		"layout": { "type": "string", "default": "fullwidth" },
+		"show_hours": { "type": "string", "default": "yes" },
+		"show_contact": { "type": "string", "default": "yes" },
+		"show_description": { "type": "string", "default": "yes" },
+		"show_image": { "type": "string", "default": "yes" },
+		"group_by_category": { "type": "string", "default": "no" },
+		"group_by_area": { "type": "string", "default": "no" },
+		"collapsible": { "type": "string", "default": "no" },
+		"exclusive_accordion": { "type": "string", "default": "no" }
+	},
+	"editorScript": "kaupang-retail-locations-blocks",
+	"editorStyle": "kaupang-retail-locations-blocks",
+	"style": "retail-locations",
+	"viewScript": "kaupang-retail-locations-google-maps"
+}
