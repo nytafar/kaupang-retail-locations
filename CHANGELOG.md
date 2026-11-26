@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-11-26
+
 ### Changed
 - Both blocks moved to `blocks/<name>/block.json`, apiVersion 3 (WP 7.1 deprecation, iframed editor), with `version`;
   the editor wraps them in `useBlockProps`. Saved content is unchanged (dynamic, self-closing). Core enqueues

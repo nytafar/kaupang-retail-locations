@@ -12,8 +12,8 @@ msgstr ""
 "Language: nb_NO\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: includes/class-kaupang-retail-locations.php:93
-#: includes/class-kaupang-retail-locations.php:95
+#: includes/Plugin.php:129
+#: includes/Plugin.php:131
 msgid "Retail Locations"
 msgstr "Utsalgssteder"
 
@@ -32,453 +32,453 @@ msgstr ""
 msgid "https://jellum.net"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:94
+#: includes/Plugin.php:130
 msgid "Location"
 msgstr "Utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:96
+#: includes/Plugin.php:132
 msgid "Add New"
 msgstr "Legg til ny"
 
-#: includes/class-kaupang-retail-locations.php:97
+#: includes/Plugin.php:133
 msgid "Add New Location"
 msgstr "Legg til nytt utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:98
+#: includes/Plugin.php:134
 msgid "Edit Location"
 msgstr "Rediger utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:99
+#: includes/Plugin.php:135
 msgid "New Location"
 msgstr "Nytt utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:100
+#: includes/Plugin.php:136
 msgid "View Location"
 msgstr "Vis utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:101
+#: includes/Plugin.php:137
 msgid "All Locations"
 msgstr "Alle utsalgssteder"
 
-#: includes/class-kaupang-retail-locations.php:102
+#: includes/Plugin.php:138
 msgid "Search Locations"
 msgstr "Søk i utsalgssteder"
 
-#: includes/class-kaupang-retail-locations.php:103
+#: includes/Plugin.php:139
 msgid "No locations found."
 msgstr "Ingen utsalgssteder funnet."
 
-#: includes/class-kaupang-retail-locations.php:104
+#: includes/Plugin.php:140
 msgid "No locations found in Trash."
 msgstr "Ingen utsalgssteder i papirkurven."
 
-#: includes/class-kaupang-retail-locations.php:122
+#: includes/Plugin.php:148
 msgid "Categories"
 msgstr "Kategorier"
 
-#: includes/class-kaupang-retail-locations.php:123
+#: includes/Plugin.php:149
 msgid "Category"
 msgstr "Kategori"
 
-#: includes/class-kaupang-retail-locations.php:124
+#: includes/Plugin.php:150
 msgid "Search Categories"
 msgstr "Søk i kategorier"
 
-#: includes/class-kaupang-retail-locations.php:125
+#: includes/Plugin.php:151
 msgid "All Categories"
 msgstr "Alle kategorier"
 
-#: includes/class-kaupang-retail-locations.php:126
+#: includes/Plugin.php:152
 msgid "Edit Category"
 msgstr "Rediger kategori"
 
-#: includes/class-kaupang-retail-locations.php:127
+#: includes/Plugin.php:153
 msgid "Add New Category"
 msgstr "Legg til ny kategori"
 
-#: includes/class-kaupang-retail-locations.php:137
+#: includes/Plugin.php:157
 msgid "Areas"
 msgstr "Områder"
 
-#: includes/class-kaupang-retail-locations.php:138
+#: includes/Plugin.php:158
 msgid "Area"
 msgstr "Område"
 
-#: includes/class-kaupang-retail-locations.php:139
+#: includes/Plugin.php:159
 msgid "Search Areas"
 msgstr "Søk i områder"
 
-#: includes/class-kaupang-retail-locations.php:140
+#: includes/Plugin.php:160
 msgid "All Areas"
 msgstr "Alle områder"
 
-#: includes/class-kaupang-retail-locations.php:141
+#: includes/Plugin.php:161
 msgid "Edit Area"
 msgstr "Rediger område"
 
-#: includes/class-kaupang-retail-locations.php:142
+#: includes/Plugin.php:162
 msgid "Add New Area"
 msgstr "Legg til nytt område"
 
-#: includes/class-kaupang-retail-locations.php:240
+#: includes/class-kaupang-retail-locations.php:83
 msgid "Get Directions"
 msgstr "Veibeskrivelse"
 
-#: includes/class-kaupang-retail-locations.php:241
+#: includes/class-kaupang-retail-locations.php:84
 msgid "View Details"
 msgstr "Vis detaljer"
 
-#: includes/class-kaupang-retail-locations.php:242
+#: includes/class-kaupang-retail-locations.php:85
 msgid "Map:"
 msgstr "Kart:"
 
-#: includes/class-kaupang-retail-locations.php:243
-#: includes/class-kaupang-retail-locations.php:1227
+#: includes/class-kaupang-retail-locations.php:86
+#: includes/class-kaupang-retail-locations.php:1049
 msgid "Open in Google Maps"
 msgstr "Åpne i Google Maps"
 
-#: includes/class-kaupang-retail-locations.php:244
-#: includes/class-kaupang-retail-locations.php:1230
+#: includes/class-kaupang-retail-locations.php:87
+#: includes/class-kaupang-retail-locations.php:1052
 msgid "Open in Apple Maps"
 msgstr "Åpne i Apple Maps"
 
-#: includes/class-kaupang-retail-locations.php:344
-#: includes/class-kaupang-retail-locations.php:345
+#: includes/class-kaupang-retail-locations.php:170
+#: includes/class-kaupang-retail-locations.php:171
 msgid "Settings"
 msgstr "Innstillinger"
 
-#: includes/class-kaupang-retail-locations.php:353
-#: includes/class-kaupang-retail-locations.php:418
+#: includes/class-kaupang-retail-locations.php:179
+#: includes/class-kaupang-retail-locations.php:244
 msgid "Export Taxonomies"
 msgstr "Eksporter taksonomier"
 
-#: includes/class-kaupang-retail-locations.php:354
+#: includes/class-kaupang-retail-locations.php:180
 msgid "Export"
 msgstr "Eksporter"
 
-#: includes/class-kaupang-retail-locations.php:370
+#: includes/class-kaupang-retail-locations.php:196
 msgid "Retail Locations Settings"
 msgstr "Innstillinger for utsalgssteder"
 
-#: includes/class-kaupang-retail-locations.php:375
+#: includes/class-kaupang-retail-locations.php:201
 msgid "Google Maps API Key"
 msgstr "Google Maps API-nøkkel"
 
-#: includes/class-kaupang-retail-locations.php:378
+#: includes/class-kaupang-retail-locations.php:204
 msgid "Enter your Google Maps API key."
 msgstr "Skriv inn din Google Maps API-nøkkel."
 
-#: includes/class-kaupang-retail-locations.php:382
+#: includes/class-kaupang-retail-locations.php:208
 msgid "URL Slug"
 msgstr "URL-slug"
 
-#: includes/class-kaupang-retail-locations.php:385
+#: includes/class-kaupang-retail-locations.php:211
 msgid "The URL slug for locations (default: location)."
 msgstr "URL-slug for utsalgssteder (standard: location)."
 
-#: includes/class-kaupang-retail-locations.php:419
+#: includes/class-kaupang-retail-locations.php:245
 msgid "Export your location categories and areas to a JSON file for backup or migration to another site."
 msgstr "Eksporter kategorier og områder til en JSON-fil for sikkerhetskopi eller flytting til et annet nettsted."
 
-#: includes/class-kaupang-retail-locations.php:426
+#: includes/class-kaupang-retail-locations.php:252
 msgid "Export Data"
 msgstr "Eksporter data"
 
-#: includes/class-kaupang-retail-locations.php:428
+#: includes/class-kaupang-retail-locations.php:254
 msgid "This will export:"
 msgstr "Dette eksporterer:"
 
-#: includes/class-kaupang-retail-locations.php:430
+#: includes/class-kaupang-retail-locations.php:256
 msgid "All location categories with hierarchy"
 msgstr "Alle kategorier med hierarki"
 
-#: includes/class-kaupang-retail-locations.php:431
+#: includes/class-kaupang-retail-locations.php:257
 msgid "All location areas with coordinates and zoom levels"
 msgstr "Alle områder med koordinater og zoomnivåer"
 
-#: includes/class-kaupang-retail-locations.php:433
+#: includes/class-kaupang-retail-locations.php:259
 msgid "Note: This exports taxonomy terms only. Use WordPress's built-in export for location posts."
 msgstr "Merk: Dette eksporterer kun taksonomitermer. Bruk WordPress' innebygde eksport for selve utsalgsstedene."
 
-#: includes/class-kaupang-retail-locations.php:438
+#: includes/class-kaupang-retail-locations.php:264
 msgid "Download Export File"
 msgstr "Last ned eksportfil"
 
-#: includes/class-kaupang-retail-locations.php:443
-#: includes/class-kaupang-retail-locations.php:476
+#: includes/class-kaupang-retail-locations.php:269
+#: includes/class-kaupang-retail-locations.php:302
 msgid "Import Taxonomies"
 msgstr "Importer taksonomier"
 
-#: includes/class-kaupang-retail-locations.php:448
+#: includes/class-kaupang-retail-locations.php:274
 msgid "Import successful!"
 msgstr "Import fullført!"
 
 #. translators: %d is the number of categories imported.
-#: includes/class-kaupang-retail-locations.php:450
+#: includes/class-kaupang-retail-locations.php:276
 #, php-format
 msgid "Categories imported: %d"
 msgstr "Kategorier importert: %d"
 
 #. translators: %d is the number of areas imported.
-#: includes/class-kaupang-retail-locations.php:451
+#: includes/class-kaupang-retail-locations.php:277
 #, php-format
 msgid "Areas imported: %d"
 msgstr "Områder importert: %d"
 
-#: includes/class-kaupang-retail-locations.php:456
+#: includes/class-kaupang-retail-locations.php:282
 msgid "Import failed:"
 msgstr "Import mislyktes:"
 
-#: includes/class-kaupang-retail-locations.php:461
+#: includes/class-kaupang-retail-locations.php:287
 msgid "Upload a JSON file exported from another Retail Locations installation."
 msgstr "Last opp en JSON-fil eksportert fra en annen Utsalgssteder-installasjon."
 
-#: includes/class-kaupang-retail-locations.php:468
+#: includes/class-kaupang-retail-locations.php:294
 msgid "Import File"
 msgstr "Importfil"
 
-#: includes/class-kaupang-retail-locations.php:471
+#: includes/class-kaupang-retail-locations.php:297
 msgid "Select a JSON file exported from Retail Locations."
 msgstr "Velg en JSON-fil eksportert fra Utsalgssteder."
 
-#: includes/class-kaupang-retail-locations.php:487
+#: includes/class-kaupang-retail-locations.php:313
 msgid "No file uploaded or upload error occurred."
 msgstr "Ingen fil ble lastet opp, eller det oppstod en feil under opplasting."
 
-#: includes/class-kaupang-retail-locations.php:496
+#: includes/class-kaupang-retail-locations.php:322
 msgid "Invalid JSON file."
 msgstr "Ugyldig JSON-fil."
 
-#: includes/class-kaupang-retail-locations.php:502
+#: includes/class-kaupang-retail-locations.php:328
 msgid "Invalid export file format."
 msgstr "Ugyldig eksportfilformat."
 
-#: includes/class-kaupang-retail-locations.php:637
+#: includes/class-kaupang-retail-locations.php:463
 msgid "Location Details"
 msgstr "Detaljer for utsalgssted"
 
-#: includes/class-kaupang-retail-locations.php:658
+#: includes/class-kaupang-retail-locations.php:484
 msgid "Address"
 msgstr "Adresse"
 
-#: includes/class-kaupang-retail-locations.php:662
-#: includes/class-kaupang-retail-locations.php:768
-#: includes/class-kaupang-retail-locations.php:788
+#: includes/class-kaupang-retail-locations.php:488
+#: includes/class-kaupang-retail-locations.php:594
+#: includes/class-kaupang-retail-locations.php:614
 msgid "Latitude"
 msgstr "Breddegrad"
 
-#: includes/class-kaupang-retail-locations.php:666
-#: includes/class-kaupang-retail-locations.php:772
-#: includes/class-kaupang-retail-locations.php:792
+#: includes/class-kaupang-retail-locations.php:492
+#: includes/class-kaupang-retail-locations.php:598
+#: includes/class-kaupang-retail-locations.php:618
 msgid "Longitude"
 msgstr "Lengdegrad"
 
-#: includes/class-kaupang-retail-locations.php:671
+#: includes/class-kaupang-retail-locations.php:497
 msgid "Links"
 msgstr "Lenker"
 
-#: includes/class-kaupang-retail-locations.php:673
+#: includes/class-kaupang-retail-locations.php:499
 msgid "Website URL"
 msgstr "Nettadresse"
 
-#: includes/class-kaupang-retail-locations.php:677
+#: includes/class-kaupang-retail-locations.php:503
 msgid "Instagram Handle"
 msgstr "Instagram-brukernavn"
 
-#: includes/class-kaupang-retail-locations.php:679
+#: includes/class-kaupang-retail-locations.php:505
 msgid "Enter with or without @"
 msgstr "Skriv med eller uten @"
 
-#: includes/class-kaupang-retail-locations.php:682
+#: includes/class-kaupang-retail-locations.php:508
 msgid "Contact Info"
 msgstr "Kontaktinformasjon"
 
-#: includes/class-kaupang-retail-locations.php:686
+#: includes/class-kaupang-retail-locations.php:512
 msgid "Label"
 msgstr "Etikett"
 
-#: includes/class-kaupang-retail-locations.php:687
+#: includes/class-kaupang-retail-locations.php:513
 msgid "Value"
 msgstr "Verdi"
 
-#: includes/class-kaupang-retail-locations.php:688
+#: includes/class-kaupang-retail-locations.php:514
 msgid "Link (optional)"
 msgstr "Lenke (valgfritt)"
 
-#: includes/class-kaupang-retail-locations.php:693
+#: includes/class-kaupang-retail-locations.php:519
 msgid "+ Add Contact"
 msgstr "+ Legg til kontakt"
 
-#: includes/class-kaupang-retail-locations.php:695
+#: includes/class-kaupang-retail-locations.php:521
 msgid "Business Hours"
 msgstr "Åpningstider"
 
-#: includes/class-kaupang-retail-locations.php:699
+#: includes/class-kaupang-retail-locations.php:525
 msgid "Day"
 msgstr "Dag"
 
-#: includes/class-kaupang-retail-locations.php:700
+#: includes/class-kaupang-retail-locations.php:526
 msgid "Open"
 msgstr "Åpner"
 
-#: includes/class-kaupang-retail-locations.php:701
+#: includes/class-kaupang-retail-locations.php:527
 msgid "Close"
 msgstr "Stenger"
 
-#: includes/class-kaupang-retail-locations.php:706
+#: includes/class-kaupang-retail-locations.php:532
 msgid "+ Add Hours"
 msgstr "+ Legg til åpningstid"
 
-#: includes/class-kaupang-retail-locations.php:776
-#: includes/class-kaupang-retail-locations.php:796
+#: includes/class-kaupang-retail-locations.php:602
+#: includes/class-kaupang-retail-locations.php:622
 msgid "Map Zoom"
 msgstr "Zoomnivå"
 
-#: includes/class-kaupang-retail-locations.php:995
-#: includes/class-kaupang-retail-locations.php:1108
+#: includes/class-kaupang-retail-locations.php:817
+#: includes/class-kaupang-retail-locations.php:930
 msgid "Other"
 msgstr "Andre"
 
-#: includes/class-kaupang-retail-locations.php:1076
+#: includes/class-kaupang-retail-locations.php:898
 msgid "Click to focus map"
 msgstr "Klikk for å sentrere kartet"
 
-#: includes/class-kaupang-retail-locations.php:1237
+#: includes/class-kaupang-retail-locations.php:1059
 msgid "Website"
 msgstr "Nettside"
 
-#: assets/js/blocks.js:17
-#: assets/js/blocks.js:89
+#: assets/js/blocks.js:19
+#: assets/js/blocks.js:91
 msgid "Locations Map"
 msgstr "Kart over utsalgssteder"
 
-#: assets/js/blocks.js:36
+#: assets/js/blocks.js:38
 msgid "Map Settings"
 msgstr "Kartinnstillinger"
 
-#: assets/js/blocks.js:38
-#: assets/js/blocks.js:129
+#: assets/js/blocks.js:40
+#: assets/js/blocks.js:132
 msgid "Category Slug"
 msgstr "Kategori-slug"
 
-#: assets/js/blocks.js:43
+#: assets/js/blocks.js:45
 msgid "Width"
 msgstr "Bredde"
 
-#: assets/js/blocks.js:48
+#: assets/js/blocks.js:50
 msgid "Height"
 msgstr "Høyde"
 
-#: assets/js/blocks.js:53
+#: assets/js/blocks.js:55
 msgid "Map Controls"
 msgstr "Kartkontroller"
 
-#: assets/js/blocks.js:58
+#: assets/js/blocks.js:60
 msgid "Scrollwheel Zoom"
 msgstr "Zoom med rullehjul"
 
-#: assets/js/blocks.js:63
+#: assets/js/blocks.js:65
 msgid "Mobile Draggable"
 msgstr "Flyttbar på mobil"
 
-#: assets/js/blocks.js:68
+#: assets/js/blocks.js:70
 msgid "Sticky Position"
 msgstr "Festet posisjon"
 
-#: assets/js/blocks.js:71
+#: assets/js/blocks.js:73
 msgid "Map stays fixed while scrolling the list"
 msgstr "Kartet holdes fast mens listen rulles"
 
-#: assets/js/blocks.js:102
-#: assets/js/blocks.js:226
+#: assets/js/blocks.js:105
+#: assets/js/blocks.js:229
 msgid "Locations List"
 msgstr "Liste over utsalgssteder"
 
-#: assets/js/blocks.js:127
+#: assets/js/blocks.js:130
 msgid "List Settings"
 msgstr "Listeinnstillinger"
 
-#: assets/js/blocks.js:134
+#: assets/js/blocks.js:137
 msgid "Posts Per Page"
 msgstr "Antall per side"
 
-#: assets/js/blocks.js:137
+#: assets/js/blocks.js:140
 msgid "-1 for all posts"
 msgstr "-1 for alle"
 
-#: assets/js/blocks.js:140
+#: assets/js/blocks.js:143
 msgid "Layout"
 msgstr "Oppsett"
 
-#: assets/js/blocks.js:151
+#: assets/js/blocks.js:154
 msgid "Display Options"
 msgstr "Visningsalternativer"
 
-#: assets/js/blocks.js:153
+#: assets/js/blocks.js:156
 msgid "Show Image"
 msgstr "Vis bilde"
 
-#: assets/js/blocks.js:158
+#: assets/js/blocks.js:161
 msgid "Show Description"
 msgstr "Vis beskrivelse"
 
-#: assets/js/blocks.js:163
+#: assets/js/blocks.js:166
 msgid "Show Contact"
 msgstr "Vis kontaktinfo"
 
-#: assets/js/blocks.js:168
+#: assets/js/blocks.js:171
 msgid "Show Hours"
 msgstr "Vis åpningstider"
 
-#: assets/js/blocks.js:173
+#: assets/js/blocks.js:176
 msgid "Grouping"
 msgstr "Gruppering"
 
-#: assets/js/blocks.js:175
+#: assets/js/blocks.js:178
 msgid "Group by Area"
 msgstr "Grupper etter område"
 
-#: assets/js/blocks.js:183
+#: assets/js/blocks.js:186
 msgid "Group stores by geographic area"
 msgstr "Grupper utsalgssteder etter geografisk område"
 
-#: assets/js/blocks.js:186
+#: assets/js/blocks.js:189
 msgid "Group by Category"
 msgstr "Grupper etter kategori"
 
-#: assets/js/blocks.js:196
+#: assets/js/blocks.js:199
 msgid "Collapsible Groups"
 msgstr "Sammenleggbare grupper"
 
-#: assets/js/blocks.js:204
+#: assets/js/blocks.js:207
 msgid "Click group titles to expand/collapse"
 msgstr "Klikk på gruppetitler for å åpne/lukke"
 
-#: assets/js/blocks.js:207
+#: assets/js/blocks.js:210
 msgid "Exclusive Accordion"
 msgstr "Eksklusivt trekkspill"
 
-#: assets/js/blocks.js:210
+#: assets/js/blocks.js:213
 msgid "Only one group open at a time"
 msgstr "Bare én gruppe åpen om gangen"
 
-#: assets/js/blocks.js:228
+#: assets/js/blocks.js:231
 msgid "Grouped by Area"
 msgstr "Gruppert etter område"
 
-#: assets/js/blocks.js:229
+#: assets/js/blocks.js:232
 msgid "Grouped by Category"
 msgstr "Gruppert etter kategori"
 
-#: assets/js/blocks.js:230
+#: assets/js/blocks.js:233
 msgid "Layout: "
 msgstr "Oppsett: "
 
-#: includes/class-kaupang-retail-locations.php:389
+#: includes/class-kaupang-retail-locations.php:215
 msgid "Google Maps Map ID"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:392
+#: includes/class-kaupang-retail-locations.php:218
 msgid "Google Cloud Map ID for Advanced Markers and custom map styling. Leave blank to use Google's rate-limited DEMO_MAP_ID."
 msgstr ""
 
@@ -490,4 +490,24 @@ msgstr ""
 #. Plugin URI of the plugin
 #: kaupang-retail-locations.php
 msgid "https://github.com/nytafar/kaupang-retail-locations"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block title"
+msgid "Locations Map"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block description"
+msgid "Google Map with the published retail locations."
+msgstr ""
+
+#: blocks/stores/block.json
+msgctxt "block title"
+msgid "Locations List"
+msgstr ""
+
+#: blocks/stores/block.json
+msgctxt "block description"
+msgid "List of the published retail locations, optionally grouped by area or category."
 msgstr ""
