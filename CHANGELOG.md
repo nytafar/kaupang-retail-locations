@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-11-26
+
 ### Changed
 - The category chips (Butikk, Kafé, …) sit beside the name in a new `.retail-location-header` row, outside the
   `<h3>`: the heading holds the store's name only. A theme that styled `.retail-location-title` as the flex row moves

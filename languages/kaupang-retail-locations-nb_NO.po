@@ -133,12 +133,12 @@ msgid "Map:"
 msgstr "Kart:"
 
 #: includes/class-kaupang-retail-locations.php:86
-#: includes/class-kaupang-retail-locations.php:1049
+#: includes/class-kaupang-retail-locations.php:1072
 msgid "Open in Google Maps"
 msgstr "Åpne i Google Maps"
 
 #: includes/class-kaupang-retail-locations.php:87
-#: includes/class-kaupang-retail-locations.php:1052
+#: includes/class-kaupang-retail-locations.php:1075
 msgid "Open in Apple Maps"
 msgstr "Åpne i Apple Maps"
 
@@ -343,7 +343,7 @@ msgstr "Andre"
 msgid "Click to focus map"
 msgstr "Klikk for å sentrere kartet"
 
-#: includes/class-kaupang-retail-locations.php:1059
+#: includes/class-kaupang-retail-locations.php:1082
 msgid "Website"
 msgstr "Nettside"
 

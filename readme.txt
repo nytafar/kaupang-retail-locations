@@ -4,7 +4,7 @@ Tags: store locator, google maps, locations, stores, map
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,16 @@ Yes. Add `category="your-category-slug"` to either the map or stores shortcode/b
 6. Settings page with Google Maps API configuration
 
 == Changelog ==
+
+= 3.3.0 – 2026-11-26 =
+
+**Changed**
+* The category chips (Butikk, Kafé, …) sit beside the name in a new `.retail-location-header` row, outside the
+  `<h3>`: the heading holds the store's name only. A theme that styled `.retail-location-title` as the flex row moves
+  that to `.retail-location-header`.
+* A `tel:` or `mailto:` contact renders in the links row as an icon link (`.retail-location-link--phone`/`--email`),
+  like Website and Instagram, with its label as the `aria-label`. Other contacts keep the "Label: value" list.
+* The Website link carries `rel="nofollow"`: a retailer's site is not an endorsement to pass ranking to.
 
 = 3.2.0 – 2026-11-26 =
 
