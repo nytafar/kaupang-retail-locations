@@ -1004,6 +1004,27 @@ class Kaupang_Retail_Locations {
         $lat        = get_post_meta( get_the_ID(), '_location_lat', true );
         $lng        = get_post_meta( get_the_ID(), '_location_lng', true );
         $categories = get_the_terms( get_the_ID(), 'location_category' );
+
+        // A tel:/mailto: contact is a link like the website: it goes in the links row with its icon, its label
+        // becomes the aria-label. Other contacts keep the "Label: value" list below.
+        $link_contacts  = array();
+        $other_contacts = array();
+        if ( 'yes' === $atts['show_contact'] ) {
+            foreach ( (array) $contacts as $contact ) {
+                $link = (string) ( $contact['link'] ?? '' );
+                $kind = 0 === stripos( $link, 'tel:' ) ? 'phone' : ( 0 === stripos( $link, 'mailto:' ) ? 'email' : '' );
+                if ( $kind && '' !== (string) ( $contact['value'] ?? '' ) ) {
+                    $link_contacts[] = array(
+                        'kind'  => $kind,
+                        'link'  => $link,
+                        'label' => (string) ( $contact['label'] ?? '' ),
+                        'value' => (string) $contact['value'],
+                    );
+                } else {
+                    $other_contacts[] = $contact;
+                }
+            }
+        }
         ?>
         <article class="retail-location-item">
             <?php if ( $atts['show_image'] === 'yes' && has_post_thumbnail() ) : ?>
@@ -1013,6 +1034,7 @@ class Kaupang_Retail_Locations {
             <?php endif; ?>
             
             <div class="retail-location-content">
+                <div class="retail-location-header">
                 <h3 class="retail-location-title">
                     <?php if ( apply_filters( 'kaupang/retail-locations/show_view_details', true ) ) : ?>
                         <?php if ( $lat && $lng ) : ?>
@@ -1027,16 +1049,17 @@ class Kaupang_Retail_Locations {
                             <a href="#" class="js-focus-location" data-id="<?php echo get_the_ID(); ?>" data-address="<?php echo esc_attr( $address ); ?>"><?php the_title(); ?></a>
                         <?php endif; ?>
                     <?php endif; ?>
-
-                    <?php if ( $categories && ! is_wp_error( $categories ) ) : ?>
-                        <span class="retail-location-tags">
-                            <?php foreach ( $categories as $cat ) : ?>
-                                <span class="retail-location-tag"><?php echo esc_html( $cat->name ); ?></span>
-                            <?php endforeach; ?>
-                        </span>
-                    <?php endif; ?>
                 </h3>
-                
+
+                <?php if ( $categories && ! is_wp_error( $categories ) ) : ?>
+                    <span class="retail-location-tags">
+                        <?php foreach ( $categories as $cat ) : ?>
+                            <span class="retail-location-tag"><?php echo esc_html( $cat->name ); ?></span>
+                        <?php endforeach; ?>
+                    </span>
+                <?php endif; ?>
+                </div>
+
                 <?php if ( $address ) : ?>
                     <div class="retail-location-address">
                         <?php echo kaupang_retail_locations_icon_map(); ?>
@@ -1054,7 +1077,7 @@ class Kaupang_Retail_Locations {
                         </a>
                     <?php endif; ?>
                     <?php if ( $website ) : ?>
-                        <a href="<?php echo esc_url( $website ); ?>" class="retail-location-link retail-location-link--website" target="_blank" rel="noopener noreferrer">
+                        <a href="<?php echo esc_url( $website ); ?>" class="retail-location-link retail-location-link--website" target="_blank" rel="nofollow noopener noreferrer">
                             <?php echo kaupang_retail_locations_icon_website(); ?>
                             <span><?php _e( 'Website', 'kaupang-retail-locations' ); ?></span>
                         </a>
@@ -1065,15 +1088,21 @@ class Kaupang_Retail_Locations {
                             <span><?php echo esc_html( $instagram ); ?></span>
                         </a>
                     <?php endif; ?>
+                    <?php foreach ( $link_contacts as $contact ) : ?>
+                        <a href="<?php echo esc_url( $contact['link'], array( 'tel', 'mailto' ) ); ?>" class="retail-location-link retail-location-link--<?php echo esc_attr( $contact['kind'] ); ?>" aria-label="<?php echo esc_attr( trim( $contact['label'] . ' ' . $contact['value'] ) ); ?>">
+                            <?php echo 'phone' === $contact['kind'] ? kaupang_retail_locations_icon_phone() : kaupang_retail_locations_icon_email(); ?>
+                            <span><?php echo esc_html( $contact['value'] ); ?></span>
+                        </a>
+                    <?php endforeach; ?>
                 </div>
                 
                 <?php if ( $atts['show_description'] === 'yes' ) : ?>
                     <div class="retail-location-description"><?php the_excerpt(); ?></div>
                 <?php endif; ?>
                 
-                <?php if ( $atts['show_contact'] === 'yes' && ! empty( $contacts ) ) : ?>
+                <?php if ( $atts['show_contact'] === 'yes' && ! empty( $other_contacts ) ) : ?>
                     <div class="retail-location-contacts">
-                        <?php foreach ( $contacts as $contact ) : ?>
+                        <?php foreach ( $other_contacts as $contact ) : ?>
                             <div class="retail-location-contact">
                                 <span class="contact-label"><?php echo esc_html( $contact['label'] ); ?>:</span>
                                 <?php if ( ! empty( $contact['link'] ) ) : ?>

@@ -237,15 +237,19 @@
     display: block;
 }
 
-/* Title */
-.retail-location-title {
+/* Title row: the heading holds the name only; the category chips sit beside it, outside the <h3>. */
+.retail-location-header {
     margin: 0 0 0.5em;
-    font-size: 1.25em;
-    font-weight: bold;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
+}
+
+.retail-location-title {
+    margin: 0;
+    font-size: 1.25em;
+    font-weight: bold;
 }
 
 .retail-location-title a {
@@ -267,7 +271,7 @@
 .retail-location-tag {
     display: inline-block;
     padding: 0.2em 0.5em;
-    font-size: 0.6em;
+    font-size: 0.75em;
     font-weight: bold;
     background: #eee;
     color: #333;

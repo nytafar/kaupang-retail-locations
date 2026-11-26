@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The category chips (Butikk, Kafé, …) sit beside the name in a new `.retail-location-header` row, outside the
+  `<h3>`: the heading holds the store's name only. A theme that styled `.retail-location-title` as the flex row moves
+  that to `.retail-location-header`.
+- A `tel:` or `mailto:` contact renders in the links row as an icon link (`.retail-location-link--phone`/`--email`),
+  like Website and Instagram, with its label as the `aria-label`. Other contacts keep the "Label: value" list.
+- The Website link carries `rel="nofollow"`: a retailer's site is not an endorsement to pass ranking to.
+
 ## [3.2.0] - 2026-11-26
 
 ### Changed
