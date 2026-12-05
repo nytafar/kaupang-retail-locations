@@ -30,6 +30,8 @@ Retail Locations is a clean, professional store locator plugin designed for busi
 3. Enable these APIs: Maps JavaScript API and Geocoding API
 4. Create credentials (API Key)
 5. Copy the API key to plugin settings
+6. Optional: create a Map ID (Google Maps Platform → Map Management) and enter it as **Google Maps Map ID**. The pins
+   are Advanced Markers, which need a Map ID; left blank, the plugin uses Google's rate-limited `DEMO_MAP_ID`.
 
 == Frequently Asked Questions ==
 

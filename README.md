@@ -21,9 +21,10 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
 
 ### 📍 Location Management
 - Custom post type for retail locations with full WordPress editor support
-- Store address, coordinates (latitude/longitude), contact info, and business hours
+- Store address, coordinates (latitude/longitude), website, Instagram, a list of contacts (label + value), and business hours
 - Featured images and rich descriptions
-- Bulk import/export via WordPress XML
+- Bulk import/export of locations via WordPress XML; categories and areas (with their coordinates and zoom) export to
+  and import from a JSON file under **Retail Locations → Export**
 
 ### 🗺️ Interactive Maps
 - Google Maps integration with customizable appearance
@@ -49,7 +50,9 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
 
 ### 🔗 User Experience
 - **Clickable Addresses** - Direct links to Google Maps for navigation
-- **Category Display** - Show location categories inline
+- **Category Display** - Category chips (Butikk, Kafé, …) beside the location's name, outside the heading
+- **Contact Links** - Website, Instagram, phone (`tel:`) and e-mail (`mailto:`) as icon links; the Website link
+  carries `rel="nofollow"`
 - **Area Focusing** - Click area headers to center map on that region
 - **Responsive Design** - Mobile-first CSS with touch-friendly controls
 
@@ -69,6 +72,8 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
 3. Enable these APIs: Maps JavaScript API and Geocoding API
 4. Create credentials (API Key)
 5. Copy the API key to plugin settings
+6. Optional: create a Map ID (Google Maps Platform → Map Management) and enter it as **Google Maps Map ID**. The pins
+   are Advanced Markers, which need a Map ID; left blank, the plugin uses Google's rate-limited `DEMO_MAP_ID`.
 
 ## Quick Start
 
@@ -142,6 +147,16 @@ Areas allow you to group locations by geography and enable map focusing:
 4. Assign locations to areas
 5. Use `group_by_area="yes"` to display grouped by area
 6. Click area headers to focus the map on that region
+
+## Hooks
+
+| Filter | Default | What it does |
+|---|---|---|
+| `kaupang/retail-locations/maps_api_key` | the `retail_locations_api_key` option | The one place the Maps key is read; kaupang-wholesale reads it through this filter, a theme can inject a key |
+| `kaupang/retail-locations/enable_single_pages` | `true` | `false` sends a location without body text home (301); a location with details keeps its single page |
+| `kaupang/retail-locations/has_details` | `true` when the post has body text | Whether a location gets a "View Details" link |
+| `kaupang/retail-locations/show_view_details` | `true` | Show the "View Details" link at all |
+| `kaupang/retail-locations/block_post_types` | `['page', 'post']` | Post editors that load the blocks' editor script and style |
 
 ## Requirements
 
