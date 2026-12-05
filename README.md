@@ -128,8 +128,8 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
     show_image="yes"         // Show featured image
     group_by_category="no"   // Group by category
     group_by_area="no"       // Group by area
-    order="ASC"              // Sort order
-    orderby="title"          // Sort field
+    collapsible="no"         // Areas as collapsible sections (with group_by_area)
+    exclusive_accordion="no" // Opening one area closes the others (with collapsible)
 ]
 ```
 
