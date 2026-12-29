@@ -15,8 +15,8 @@ defined('ABSPATH') || exit;
  */
 final class Plugin
 {
-    const POST_TYPE  = 'retail_location';
-    const TAXONOMIES = array('location_category', 'location_area');
+    const string POST_TYPE  = 'retail_location';
+    const array TAXONOMIES = array('location_category', 'location_area');
 
     public static function boot(): void
     {

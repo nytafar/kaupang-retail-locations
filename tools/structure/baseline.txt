@@ -1,5 +1,3 @@
-const-type	includes/Plugin.php:18	Plugin::POST_TYPE has no type
-const-type	includes/Plugin.php:19	Plugin::TAXONOMIES has no type
 long	includes/class-kaupang-retail-locations.php:1	over 600 lines
 open-prop	includes/class-kaupang-retail-locations.php:14	Kaupang_Retail_Locations::$post_type can be written from anywhere
 strict	includes/Plugin.php:1	no strict types
