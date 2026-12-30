@@ -23,12 +23,11 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
 - Custom post type for retail locations with full WordPress editor support
 - Store address, coordinates (latitude/longitude), website, Instagram, a list of contacts (label + value), and business hours
 - Featured images and rich descriptions
-- Bulk import/export of locations via WordPress XML; categories and areas (with their coordinates and zoom) export to
-  and import from a JSON file under **Retail Locations → Export**
+- Import and export of locations with WordPress' own XML
 
 ### 🗺️ Interactive Maps
 - Google Maps integration with customizable appearance
-- Automatic geocoding from addresses
+- The pin is found from the address when a location is saved
 - Info windows with location details
 - Click-to-focus on geographic areas
 - Configurable zoom levels and map controls
@@ -49,7 +48,8 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
 - **Customizable Fields** - Show/hide images, descriptions, hours, contact info
 
 ### 🔗 User Experience
-- **Clickable Addresses** - Direct links to Google Maps for navigation
+- **Works without a script or Google** - The list is plain HTML; a shop's name leads to its own page when that says more,
+  else to the shop on Google's map
 - **Category Display** - Category chips (Butikk, Kafé, …) beside the location's name, outside the heading
 - **Contact Links** - Website, Instagram, phone (`tel:`) and e-mail (`mailto:`) as icon links; the Website link
   carries `rel="nofollow"`
@@ -128,8 +128,8 @@ Most store locator plugins are overcomplicated, slow, or designed for enterprise
     show_image="yes"         // Show featured image
     group_by_category="no"   // Group by category
     group_by_area="no"       // Group by area
-    collapsible="no"         // Areas as collapsible sections (with group_by_area)
-    exclusive_accordion="no" // Opening one area closes the others (with collapsible)
+    collapsible="no"         // Groups that fold (with group_by_area or group_by_category)
+    exclusive_accordion="no" // Opening one closes the others (with collapsible)
 ]
 ```
 
@@ -152,24 +152,37 @@ Areas allow you to group locations by geography and enable map focusing:
 
 | Filter | Default | What it does |
 |---|---|---|
-| `kaupang/retail-locations/maps_api_key` | the `retail_locations_api_key` option | The one place the Maps key is read; kaupang-wholesale reads it through this filter, a theme can inject a key |
+| `kaupang/retail-locations/maps_api_key` | the `retail_locations_api_key` option | The Maps key; a theme can give another |
 | `kaupang/retail-locations/enable_single_pages` | `true` | `false` sends a location without body text home (301); a location with details keeps its single page |
 | `kaupang/retail-locations/has_details` | `true` when the post has body text | Whether a location gets a "View Details" link |
 | `kaupang/retail-locations/show_view_details` | `true` | Show the "View Details" link at all |
 | `kaupang/retail-locations/block_post_types` | `['page', 'post']` | Post editors that load the blocks' editor script and style |
 
+## For other plugins
+
+`Kaupang\RetailLocations\Location` is the plugin's front, the only class another plugin names. kaupang-wholesale lets a reseller
+write their own listing through it.
+
+| | |
+|---|---|
+| `Location::of(int $id): ?Location` | `address`, `pin` (`lat`, `lng`, or null), `website`, `instagram`, `contacts`, `hours`; null for anything else than a location |
+| `Location::save(int $id, array $fields): ?string` | Cleans and saves the fields that are given, unslashed, and leaves the others. Returns the address the location had when it has moved, else null |
+
+What happens to the pin (`Pin::after()`): `lat` and `lng` that are given are kept, also when the address changes beside them;
+given empty, the address is looked up. Not given, the pin stays until the location moves, and is then looked up at the new address.
+An address Google doesn't know leaves the location without a pin. The same address written another way (case, commas, line breaks)
+is not a move.
+
 ## Requirements
 
-- WordPress 6.0 or higher
-- PHP 7.4 or higher
-- Google Maps API Key with:
-  - Maps JavaScript API enabled
-  - Geocoding API enabled
+- WordPress 6.7 or higher
+- PHP 8.5 or higher
+- For the map: a Google Maps API key with the Maps JavaScript API, and the Geocoding API to find addresses. The list needs none.
 
 ## Frequently Asked Questions
 
 **Do I need a Google Maps API key?**
-Yes. The plugin requires a Google Maps API key to display maps and geocode addresses.
+For the map, yes. Without one the map isn't there, and the list is as it is.
 
 **Can I import existing locations?**
 Yes. Use WordPress's built-in XML import/export functionality.
@@ -178,12 +191,10 @@ Yes. Use WordPress's built-in XML import/export functionality.
 Yes. Use the shortcodes in any page builder that supports them, or use the Gutenberg blocks.
 
 **Does it load Google Maps on every page?**
-No. Maps, the script and the stylesheet load only where a map or list renders: the blocks declare them in
-`block.json` (`style`, `viewScript`) and core enqueues them when the block renders; the shortcodes enqueue them from
-their callbacks. WordPress 6.9+ moves a stylesheet enqueued during the render into `<head>` on classic themes. Maps
-loads async. Map pins ship inside the page (the `retail_locations_get_stores` AJAX action stays as a fallback), so a
-location edit shows up when the page cache expires. Check it with
-`gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`.
+No. The map's module (`assets/js/map.js`) is enqueued where a map is made, and loads Google's script. A list alone loads the
+stylesheet and no script. Map pins ship inside the page, so a location edit shows up when the page cache expires. Check it with
+`gp wp <site> eval-file /var/www/<site>/htdocs/wp-content/plugins/kaupang-retail-locations/tools/check.php`; the pin's rules
+alone, in milliseconds, with `php8.5 tools/pure.php`.
 
 **Can I customize the appearance?**
 Yes. The plugin uses standard WordPress classes and can be styled with custom CSS.
@@ -223,22 +234,20 @@ For support, documentation, and updates:
 
 ## Load map
 
-Boot (`includes/Plugin.php`) registers hooks, the CPT, the taxonomies, both blocks and the shortcodes on `init` in every
-context, and loads nothing else. `includes/class-kaupang-retail-locations.php` and `includes/icons.php` load on first
-use, through `kaupang_retail_locations()` or a `[Plugin::class, …]` callback (forwarded by `__callStatic`).
+Boot (`includes/Plugin.php`) registers hooks, the post type, the taxonomies, both blocks and the shortcodes on `init` in every
+context, and loads nothing else.
 
 | Context | PHP files | Assets | Autoloaded options |
 |---|---|---|---|
 | Guest page without a map or list | main, `Plugin` (2) | none | none (`retail_locations_slug` once the setting is saved: the rewrite slug, read on every `init`) |
-| Guest page with the map or list block, or a shortcode | + main class, `icons.php`, nb_NO catalogue (5) | `retail-locations` (frontend.js + frontend.css), Google Maps (async), SVG sprite in the footer | as above |
+| Guest page with the map or the list, as a block or a shortcode | + `Front/*`, `Location`, `Pin`, `Google`, nb_NO catalogue (10) | the style `retail-locations`, the icons in the footer; with a map the module `@kaupang/retail-locations/map`, which loads Google Maps | as above |
 | Guest location archive, term archive or single | 2 + nb_NO catalogue (labels translated on `wp`; elsewhere guests keep core default labels, which they never see) | none | as above |
-| wp-admin | + main class on `admin_init` | location editor only (`post.php`/`post-new.php` for `retail_location`): admin.js, admin.css, Maps. Post editor of `page`/`post` only (filter `kaupang/retail-locations/block_post_types`): the blocks' `editorScript`/`editorStyle` | — |
-| admin-ajax | main class only for `retail_locations_get_stores`, area term saves and location saves | — | — |
-| REST, cron, CLI | 2 for guests (Store API calls included); logged-in REST and CLI add the nb_NO catalogue (translated labels) | — | — |
+| wp-admin | + `Admin/Settings` on `admin_init` | location editor only: admin.js, admin.css, Maps. Post editor of `page`/`post` only (filter `kaupang/retail-locations/block_post_types`): the blocks' `editorScript`/`editorStyle` | — |
+| admin-ajax | `Admin/Areas` or `Admin/Editor` when an area or a location is saved | — | — |
+| REST, cron, CLI | 2 for guests; logged-in REST and CLI add the nb_NO catalogue (translated labels) | — | — |
 
 `retail_locations_api_key` and `retail_locations_map_id` are not autoloaded (read where a map renders, in the location
-editor, and by kaupang-wholesale's geocoding). The upgrade routine runs on `admin_init` of wp-admin screens, so a
-version bump moves existing rows on the next wp-admin page load. Budget: `tools/load-budget.php`.
+editor, and when an address is looked up). Budget: `tools/load-budget.php`.
 
 ## Releasing
 

@@ -7,8 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Location`, the plugin's front: `Location::of()` reads a location, `Location::save()` cleans and writes it. kaupang-wholesale
+  uses it for its resellers' own listings (needs the version of kaupang-wholesale released with this one).
+- The pin is found on the server when a location is saved without one, from its address. A pin that is set stays.
+
 ### Changed
-- Requires PHP 8.5. Every class constant has its type.
+- Requires PHP 8.5 and WordPress 6.7.
+- The groups that fold are `<details>`/`<summary>`, which open without a script; `exclusive_accordion` is their shared `name`.
+  A theme that styled `.is-collapsed` styles `.retail-locations-group[open]`, and `h2.retail-locations-group-title` is a
+  `summary` there. `data-exclusive`, `data-area` and `data-category` are gone (`data-group`).
+- The map is a script module, `@kaupang/retail-locations/map` (was `frontend.js` with jQuery), and loads Google itself. A list
+  without a map loads neither. The handle `kaupang-retail-locations-google-maps` is gone; the style `retail-locations` stays.
+- The whole card of a shop moves the map, when there is one on the page (it was in the myrvann theme).
+- A shop's name links to its own page when that says more than the list, else to the shop on Google's map. It was a page that
+  sent the visitor home.
+- The list keeps its look without a Maps key.
+
+### Removed
+- Retail Locations → Export: export and import of categories and areas (it lost a parent that came after its child, and left
+  existing areas as they were).
+- The AJAX action `retail_locations_get_stores` for pages cached before 3.1.0, looking addresses up in the visitor's browser,
+  the body class `has-apple-maps`, and the functions `kaupang_retail_locations()` and `kaupang_retail_locations_icon_*()`.
+
+### Fixed
+- With Google Maps blocked, down or out of quota, no area in the list opened and no shop could be read.
+- On a page with a list and no map, a click on a shop's name did nothing.
+- The buttons for a new contact or opening hours made fields with English names.
 
 ## [3.3.0] - 2026-11-26
 

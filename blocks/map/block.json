@@ -18,6 +18,5 @@
 	},
 	"editorScript": "kaupang-retail-locations-blocks",
 	"editorStyle": "kaupang-retail-locations-blocks",
-	"style": "retail-locations",
-	"viewScript": "kaupang-retail-locations-google-maps"
+	"style": "retail-locations"
 }

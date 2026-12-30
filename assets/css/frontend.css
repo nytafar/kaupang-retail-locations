@@ -180,10 +180,6 @@
    Locations List
    ========================================================================== */
 
-/* .retail-locations-list {
-    width: 100%;
-} */
-
 .retail-locations-list.layout-grid2,
 .retail-locations-list.layout-grid3,
 .retail-locations-list.layout-grid4 {
@@ -288,39 +284,11 @@
     font-size: 0.95em;
 }
 
-.retail-location-apple-link {
-    display: none;
-    color: inherit;
-    text-decoration: none;
-    line-height: 0;
-    /* Align icon */
-}
-
-/* Show only on Apple devices via JS class */
-body.has-apple-maps .retail-location-apple-link {
-    display: inline-block;
-}
-
-.retail-location-apple-link .retail-locations-icon,
 .retail-location-address .retail-locations-icon {
     width: 1.1em;
     height: 1.1em;
     margin-top: 0.1em;
     flex-shrink: 0;
-}
-
-.retail-location-apple-link .retail-locations-icon {
-    margin-top: 0;
-    /* Reset for link wrapper */
-}
-
-.retail-location-address a {
-    color: inherit;
-    font-weight: 300;
-}
-
-.retail-location-address a:hover {
-    text-decoration: none;
 }
 
 /* Links row (website, instagram) */
@@ -329,10 +297,6 @@ body.has-apple-maps .retail-location-apple-link {
     flex-wrap: wrap;
     gap: 1em;
     margin-bottom: 1em;
-}
-
-.js-focus-location {
-    cursor: pointer;
 }
 
 .retail-location-link {
@@ -420,22 +384,15 @@ body.has-apple-maps .retail-location-apple-link {
    ========================================================================== */
 
 .retail-locations-group {
-    margin-bottom: 1 .5em;
+    margin-bottom: 1.5em;
 }
 
 .retail-locations-group-title {
     font-size: 1.5em;
+    font-weight: bold;
     padding-bottom: 0.5em;
     border-bottom: 1px solid #ddd;
     max-width: 90%;
-}
-
-.retail-locations-group-title[data-lat] {
-    cursor: pointer;
-}
-
-.retail-locations-group-title[data-lat]:hover {
-    opacity: 0.7;
 }
 
 /* Grouped layouts reset grid for items within groups */
@@ -461,40 +418,57 @@ body.has-apple-maps .retail-location-apple-link {
 }
 
 /* ==========================================================================
-   Accordion / Collapsible Groups
+   Groups that fold: <details>, no script needed
    ========================================================================== */
 
-.retail-locations-group-content {
-    overflow: hidden;
-    transition: height 0.3s ease;
-}
-
-.retail-locations-group.is-collapsed .retail-locations-group-content {
-    height: 0;
-}
-
-.retail-locations-list[data-collapsible="yes"] .retail-locations-group-title {
-    cursor: pointer;
-    user-select: none;
+summary.retail-locations-group-title {
+    list-style: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    cursor: pointer;
+    user-select: none;
 }
 
-.retail-locations-list[data-collapsible="yes"] .retail-locations-group-title:hover {
-    background-color: transparent;
-    /* Removed opinionated bg */
+summary.retail-locations-group-title::-webkit-details-marker {
+    display: none;
+}
+
+summary.retail-locations-group-title:hover {
     opacity: 0.8;
 }
 
-/* Toggle indicator */
-.retail-locations-list[data-collapsible="yes"] .retail-locations-group-title::after {
+summary.retail-locations-group-title::after {
     content: '+';
-    display: inline-block;
-    font-weight: bold;
-    margin-left: 0.5em;
+    margin-inline-start: 0.5em;
 }
 
-.retail-locations-group:not(.is-collapsed)>.retail-locations-group-title::after {
-    content: '-';
+[open] > summary.retail-locations-group-title::after {
+    content: '−';
+}
+
+/* The height slides where the browser can measure it; elsewhere the group just opens. */
+.retail-locations-group::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+.retail-locations-group:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .retail-locations-group::details-content {
+        transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete;
+    }
+}
+
+/* ==========================================================================
+   Beside a map (map.js): a shop and an area's title move it
+   ========================================================================== */
+
+.has-map .retail-location-item,
+.has-map .retail-locations-group-title:is([data-lat], [data-fit]) {
+    cursor: pointer;
 }

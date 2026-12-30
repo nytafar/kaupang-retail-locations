@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T21:06:48+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:40:06+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: kaupang-retail-locations\n"
@@ -39,331 +39,244 @@ msgstr ""
 msgid "https://jellum.net"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:83
-msgid "Get Directions"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:84
-msgid "View Details"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:85
-msgid "Map:"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:86
-#: includes/class-kaupang-retail-locations.php:1072
-msgid "Open in Google Maps"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:87
-#: includes/class-kaupang-retail-locations.php:1075
-msgid "Open in Apple Maps"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:170
-#: includes/class-kaupang-retail-locations.php:171
-msgid "Settings"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:179
-#: includes/class-kaupang-retail-locations.php:244
-msgid "Export Taxonomies"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:180
-msgid "Export"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:196
-msgid "Retail Locations Settings"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:201
-msgid "Google Maps API Key"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:204
-msgid "Enter your Google Maps API key."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:208
-msgid "URL Slug"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:211
-msgid "The URL slug for locations (default: location)."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:215
-msgid "Google Maps Map ID"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:218
-msgid "Google Cloud Map ID for Advanced Markers and custom map styling. Leave blank to use Google's rate-limited DEMO_MAP_ID."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:245
-msgid "Export your location categories and areas to a JSON file for backup or migration to another site."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:252
-msgid "Export Data"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:254
-msgid "This will export:"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:256
-msgid "All location categories with hierarchy"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:257
-msgid "All location areas with coordinates and zoom levels"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:259
-msgid "Note: This exports taxonomy terms only. Use WordPress's built-in export for location posts."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:264
-msgid "Download Export File"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:269
-#: includes/class-kaupang-retail-locations.php:302
-msgid "Import Taxonomies"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:274
-msgid "Import successful!"
-msgstr ""
-
-#. translators: %d is the number of categories imported.
-#: includes/class-kaupang-retail-locations.php:276
-#, php-format
-msgid "Categories imported: %d"
-msgstr ""
-
-#. translators: %d is the number of areas imported.
-#: includes/class-kaupang-retail-locations.php:277
-#, php-format
-msgid "Areas imported: %d"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:282
-msgid "Import failed:"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:287
-msgid "Upload a JSON file exported from another Retail Locations installation."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:294
-msgid "Import File"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:297
-msgid "Select a JSON file exported from Retail Locations."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:313
-msgid "No file uploaded or upload error occurred."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:322
-msgid "Invalid JSON file."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:328
-msgid "Invalid export file format."
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:463
-msgid "Location Details"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:484
-msgid "Address"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:488
-#: includes/class-kaupang-retail-locations.php:594
-#: includes/class-kaupang-retail-locations.php:614
+#: includes/Admin/Areas.php:36
+#: includes/Admin/Editor.php:50
 msgid "Latitude"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:492
-#: includes/class-kaupang-retail-locations.php:598
-#: includes/class-kaupang-retail-locations.php:618
+#: includes/Admin/Areas.php:37
+#: includes/Admin/Editor.php:51
 msgid "Longitude"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:497
-msgid "Links"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:499
-msgid "Website URL"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:503
-msgid "Instagram Handle"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:505
-msgid "Enter with or without @"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:508
-msgid "Contact Info"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:512
-msgid "Label"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:513
-msgid "Value"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:514
-msgid "Link (optional)"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:519
-msgid "+ Add Contact"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:521
-msgid "Business Hours"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:525
-msgid "Day"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:526
-msgid "Open"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:527
-msgid "Close"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:532
-msgid "+ Add Hours"
-msgstr ""
-
-#: includes/class-kaupang-retail-locations.php:602
-#: includes/class-kaupang-retail-locations.php:622
+#: includes/Admin/Areas.php:38
 msgid "Map Zoom"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:817
-#: includes/class-kaupang-retail-locations.php:930
-msgid "Other"
+#: includes/Admin/Editor.php:36
+msgid "Location Details"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:898
+#: includes/Admin/Editor.php:46
+msgid "Address"
+msgstr ""
+
+#: includes/Admin/Editor.php:55
+msgid "Links"
+msgstr ""
+
+#: includes/Admin/Editor.php:57
+msgid "Website URL"
+msgstr ""
+
+#: includes/Admin/Editor.php:58
+msgid "Instagram Handle"
+msgstr ""
+
+#: includes/Admin/Editor.php:60
+msgid "Enter with or without @"
+msgstr ""
+
+#: includes/Admin/Editor.php:62
+msgid "Contact Info"
+msgstr ""
+
+#: includes/Admin/Editor.php:64
+msgid "+ Add Contact"
+msgstr ""
+
+#: includes/Admin/Editor.php:65
+msgid "Label"
+msgstr ""
+
+#: includes/Admin/Editor.php:66
+msgid "Value"
+msgstr ""
+
+#: includes/Admin/Editor.php:67
+msgid "Link (optional)"
+msgstr ""
+
+#: includes/Admin/Editor.php:70
+msgid "Business Hours"
+msgstr ""
+
+#: includes/Admin/Editor.php:72
+msgid "+ Add Hours"
+msgstr ""
+
+#: includes/Admin/Editor.php:73
+msgid "Day"
+msgstr ""
+
+#: includes/Admin/Editor.php:74
+msgid "Open"
+msgstr ""
+
+#: includes/Admin/Editor.php:75
+msgid "Close"
+msgstr ""
+
+#: includes/Admin/Editor.php:110
+msgid "Remove"
+msgstr ""
+
+#: includes/Admin/Settings.php:26
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:33
+msgid "Google Maps API Key"
+msgstr ""
+
+#: includes/Admin/Settings.php:33
+msgid "Enter your Google Maps API key."
+msgstr ""
+
+#: includes/Admin/Settings.php:34
+msgid "URL Slug"
+msgstr ""
+
+#: includes/Admin/Settings.php:34
+msgid "The URL slug for locations (default: location)."
+msgstr ""
+
+#: includes/Admin/Settings.php:35
+msgid "Google Maps Map ID"
+msgstr ""
+
+#: includes/Admin/Settings.php:35
+msgid "Google Cloud Map ID for Advanced Markers and custom map styling. Leave blank to use Google's rate-limited DEMO_MAP_ID."
+msgstr ""
+
+#: includes/Admin/Settings.php:37
+msgid "Retail Locations Settings"
+msgstr ""
+
+#: includes/Front/Assets.php:39
+msgid "Get Directions"
+msgstr ""
+
+#: includes/Front/Assets.php:40
+msgid "View Details"
+msgstr ""
+
+#: includes/Front/Assets.php:41
+msgid "Map:"
+msgstr ""
+
+#: includes/Front/Assets.php:42
+#: includes/Front/StoreList.php:193
+msgid "Open in Google Maps"
+msgstr ""
+
+#: includes/Front/Assets.php:43
+#: includes/Front/StoreList.php:194
+msgid "Open in Apple Maps"
+msgstr ""
+
+#: includes/Front/Assets.php:44
 msgid "Click to focus map"
 msgstr ""
 
-#: includes/class-kaupang-retail-locations.php:1082
+#: includes/Front/StoreList.php:111
+msgid "Other"
+msgstr ""
+
+#: includes/Front/StoreList.php:197
 msgid "Website"
 msgstr ""
 
-#: includes/Plugin.php:129
-#: includes/Plugin.php:131
+#: includes/Plugin.php:114
+#: includes/Plugin.php:116
 msgid "Retail Locations"
 msgstr ""
 
-#: includes/Plugin.php:130
+#: includes/Plugin.php:115
 msgid "Location"
 msgstr ""
 
-#: includes/Plugin.php:132
+#: includes/Plugin.php:117
 msgid "Add New"
 msgstr ""
 
-#: includes/Plugin.php:133
+#: includes/Plugin.php:118
 msgid "Add New Location"
 msgstr ""
 
-#: includes/Plugin.php:134
+#: includes/Plugin.php:119
 msgid "Edit Location"
 msgstr ""
 
-#: includes/Plugin.php:135
+#: includes/Plugin.php:120
 msgid "New Location"
 msgstr ""
 
-#: includes/Plugin.php:136
+#: includes/Plugin.php:121
 msgid "View Location"
 msgstr ""
 
-#: includes/Plugin.php:137
+#: includes/Plugin.php:122
 msgid "All Locations"
 msgstr ""
 
-#: includes/Plugin.php:138
+#: includes/Plugin.php:123
 msgid "Search Locations"
 msgstr ""
 
-#: includes/Plugin.php:139
+#: includes/Plugin.php:124
 msgid "No locations found."
 msgstr ""
 
-#: includes/Plugin.php:140
+#: includes/Plugin.php:125
 msgid "No locations found in Trash."
 msgstr ""
 
-#: includes/Plugin.php:148
+#: includes/Plugin.php:133
 msgid "Categories"
 msgstr ""
 
-#: includes/Plugin.php:149
+#: includes/Plugin.php:134
 msgid "Category"
 msgstr ""
 
-#: includes/Plugin.php:150
+#: includes/Plugin.php:135
 msgid "Search Categories"
 msgstr ""
 
-#: includes/Plugin.php:151
+#: includes/Plugin.php:136
 msgid "All Categories"
 msgstr ""
 
-#: includes/Plugin.php:152
+#: includes/Plugin.php:137
 msgid "Edit Category"
 msgstr ""
 
-#: includes/Plugin.php:153
+#: includes/Plugin.php:138
 msgid "Add New Category"
 msgstr ""
 
-#: includes/Plugin.php:157
+#: includes/Plugin.php:142
 msgid "Areas"
 msgstr ""
 
-#: includes/Plugin.php:158
+#: includes/Plugin.php:143
 msgid "Area"
 msgstr ""
 
-#: includes/Plugin.php:159
+#: includes/Plugin.php:144
 msgid "Search Areas"
 msgstr ""
 
-#: includes/Plugin.php:160
+#: includes/Plugin.php:145
 msgid "All Areas"
 msgstr ""
 
-#: includes/Plugin.php:161
+#: includes/Plugin.php:146
 msgid "Edit Area"
 msgstr ""
 
-#: includes/Plugin.php:162
+#: includes/Plugin.php:147
 msgid "Add New Area"
 msgstr ""
 

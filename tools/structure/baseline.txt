@@ -1,6 +1,0 @@
-long	includes/class-kaupang-retail-locations.php:1	over 600 lines
-open-prop	includes/class-kaupang-retail-locations.php:14	Kaupang_Retail_Locations::$post_type can be written from anywhere
-strict	includes/Plugin.php:1	no strict types
-strict	includes/class-kaupang-retail-locations.php:1	no strict types
-strict	includes/icons.php:1	no strict types
-strict	kaupang-retail-locations.php:1	no strict types

@@ -1,61 +1,47 @@
 <?php
-/**
- * Boot: registers hooks and the content model, loads nothing else (conventions.md §5A, README "Load map").
- *
- * @package Kaupang\RetailLocations
- */
+declare(strict_types=1);
 
 namespace Kaupang\RetailLocations;
 
+use Kaupang\RetailLocations\Admin\Areas;
+use Kaupang\RetailLocations\Admin\Editor;
+use Kaupang\RetailLocations\Admin\Settings;
+use Kaupang\RetailLocations\Front\Map;
+use Kaupang\RetailLocations\Front\StoreList;
+
 defined('ABSPATH') || exit;
 
-/**
- * A callback `[Plugin::class, 'x']` where `x` is not defined here forwards to the main class through
- * __callStatic, so includes/class-kaupang-retail-locations.php loads only when such a hook fires.
- */
+/** Boot: registers the hooks and the content model, and loads nothing else (README "Load map"). */
 final class Plugin
 {
-    const string POST_TYPE  = 'retail_location';
-    const array TAXONOMIES = array('location_category', 'location_area');
+    public const string POST_TYPE = 'retail_location'; // =Location::TYPE, which would load the class on every request
+    public const array TAXONOMIES = ['location_category', 'location_area'];
 
     public static function boot(): void
     {
-        \add_action('init', array(self::class, 'init'));
-        \add_filter('kaupang/retail-locations/maps_api_key', array(self::class, 'defaultApiKey'), 5);
-
-        // Pins fallback for maps without data-settings.markers (frozen contract), guests included.
-        \add_action('wp_ajax_retail_locations_get_stores', array(self::class, 'ajax_get_stores'));
-        \add_action('wp_ajax_nopriv_retail_locations_get_stores', array(self::class, 'ajax_get_stores'));
-
-        if (\is_admin()) {
-            self::admin();
-        } else {
-            \add_action('wp', array(self::class, 'relabel'));
-        }
+        \add_action('init', [self::class, 'init']);
+        \is_admin() ? self::admin() : \add_action('wp', [self::class, 'relabel']);
     }
 
-    /** wp-admin, admin-ajax included: adding an area term (add-tag) and quick edit save through admin-ajax. */
+    /** wp-admin, admin-ajax included: a new area (add-tag) and quick edit save through it. */
     public static function admin(): void
     {
-        \add_action('save_post_' . self::POST_TYPE, array(self::class, 'save_meta'));
-        \add_action('created_location_area', array(self::class, 'save_area_meta'));
-        \add_action('edited_location_area', array(self::class, 'save_area_meta'));
-
+        \add_action('save_post_' . self::POST_TYPE, [Editor::class, 'save']);
+        \add_action('created_location_area', [Areas::class, 'save']);
+        \add_action('edited_location_area', [Areas::class, 'save']);
         if (\wp_doing_ajax()) {
             return;
         }
-        \add_action('admin_init', array(self::class, 'upgrade'));
-        \add_action('admin_init', array(self::class, 'register_settings'));
-        \add_action('admin_init', array(self::class, 'handle_export_request'));
-        \add_filter('wp_default_autoload_value', array(self::class, 'defaultAutoload'), 10, 2);
-        \add_action('add_option_retail_locations_slug', array(self::class, 'scheduleRewriteFlush'));
-        \add_action('update_option_retail_locations_slug', array(self::class, 'scheduleRewriteFlush'));
-        \add_action('admin_menu', array(self::class, 'admin_menu'));
-        \add_action('admin_enqueue_scripts', array(self::class, 'enqueue_admin'));
-        \add_action('current_screen', array(self::class, 'registerEditorAssets'));
-        \add_action('add_meta_boxes', array(self::class, 'add_meta_boxes'));
-        \add_action('location_area_add_form_fields', array(self::class, 'area_add_fields'));
-        \add_action('location_area_edit_form_fields', array(self::class, 'area_edit_fields'));
+        \add_action('admin_init', [Settings::class, 'register']);
+        \add_action('admin_menu', [Settings::class, 'menu']);
+        \add_filter('wp_default_autoload_value', [Settings::class, 'autoload'], 10, 2);
+        \add_action('add_option_retail_locations_slug', [Settings::class, 'flushLater']);
+        \add_action('update_option_retail_locations_slug', [Settings::class, 'flushLater']);
+        \add_action('admin_enqueue_scripts', [Editor::class, 'assets']);
+        \add_action('add_meta_boxes_' . self::POST_TYPE, [Editor::class, 'box']);
+        \add_action('location_area_add_form_fields', [Areas::class, 'added']);
+        \add_action('location_area_edit_form_fields', [Areas::class, 'edited']);
+        \add_action('current_screen', [self::class, 'registerEditorAssets']);
     }
 
     /** Everywhere: the CPT, taxonomies, blocks and shortcodes (kaupang-wholesale, REST and admin rely on them). */
@@ -88,13 +74,12 @@ final class Plugin
             ));
         }
 
-        // block.json: apiVersion 3; core enqueues `style` and `viewScript` only where a block renders. The
-        // render callback registers those handles first (they need the Maps key), so nothing is registered elsewhere.
-        \register_block_type(KAUPANG_RETAIL_LOCATIONS_DIR . 'blocks/map', array('render_callback' => array(self::class, 'render_map_block')));
-        \register_block_type(KAUPANG_RETAIL_LOCATIONS_DIR . 'blocks/stores', array('render_callback' => array(self::class, 'render_stores_block')));
+        // Core puts a block's `style` on the page where the block renders; the render callback registers it first.
+        \register_block_type(KAUPANG_RETAIL_LOCATIONS_DIR . 'blocks/map', array('render_callback' => [Map::class, 'block']));
+        \register_block_type(KAUPANG_RETAIL_LOCATIONS_DIR . 'blocks/stores', array('render_callback' => [StoreList::class, 'block']));
         // Shortcodes enqueue from their callbacks.
-        \add_shortcode('retail_locations_map', array(self::class, 'shortcode_map'));
-        \add_shortcode('retail_locations', array(self::class, 'shortcode_stores'));
+        \add_shortcode('retail_locations_map', [Map::class, 'shortcode']);
+        \add_shortcode('retail_locations', [StoreList::class, 'shortcode']);
 
         if (\get_option('kaupang_retail_locations_flush_rewrite')) {
             \flush_rewrite_rules();
@@ -166,44 +151,10 @@ final class Plugin
     public static function redirectSinglePages(): void
     {
         // Keep single pages for locations that have details to show; send detail-less ones home.
-        if (\is_singular(self::POST_TYPE) && !\kaupang_retail_locations()->location_has_details(\get_queried_object_id())) {
+        if (\is_singular(self::POST_TYPE) && !Location::hasDetails((int) \get_queried_object_id())) {
             \wp_redirect(\home_url(), 301);
             exit;
         }
-    }
-
-    /** A new URL slug only takes effect once rewrite rules are rebuilt (next init). */
-    public static function scheduleRewriteFlush(): void
-    {
-        \update_option('kaupang_retail_locations_flush_rewrite', true, false);
-    }
-
-    /**
-     * Provider for the key seam (kaupang-wholesale reads through it): a consumer that filters with an empty
-     * value gets the stored key. Not autoloaded: only map renders, the location editor and geocoding read it.
-     */
-    public static function defaultApiKey($key)
-    {
-        return '' !== (string) $key ? $key : \get_option('retail_locations_api_key', '');
-    }
-
-    /** Settings saved through options.php: the slug is read on every request (CPT rewrite), the rest only on maps. */
-    public static function defaultAutoload($autoload, $option)
-    {
-        if ('retail_locations_slug' === $option) {
-            return true;
-        }
-        return in_array($option, array('retail_locations_api_key', 'retail_locations_map_id'), true) ? false : $autoload;
-    }
-
-    /** Upgrade on wp-admin loads (not REST/AJAX): a version bump takes effect on the next wp-admin page load. */
-    public static function upgrade(): void
-    {
-        if (version_compare((string) \get_option('kaupang_retail_locations_version', '0'), KAUPANG_RETAIL_LOCATIONS_VERSION, '>=')) {
-            return;
-        }
-        \wp_set_option_autoload_values(array('retail_locations_api_key' => false, 'retail_locations_map_id' => false));
-        \update_option('kaupang_retail_locations_version', KAUPANG_RETAIL_LOCATIONS_VERSION, false);
     }
 
     /**
@@ -229,10 +180,5 @@ final class Plugin
         // Block editor labels translate via JSON in /languages (see make-json).
         \wp_set_script_translations('kaupang-retail-locations-blocks', 'kaupang-retail-locations', KAUPANG_RETAIL_LOCATIONS_DIR . 'languages');
         \wp_register_style('kaupang-retail-locations-blocks', KAUPANG_RETAIL_LOCATIONS_URI . 'assets/css/blocks.css', array(), $ver('assets/css/blocks.css'));
-    }
-
-    public static function __callStatic($method, $args)
-    {
-        return \kaupang_retail_locations()->$method(...$args);
     }
 }

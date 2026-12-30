@@ -7,9 +7,7 @@ return [
     ],
     'pages'    => [
         '*'       => ['files' => 2, 'handles' => [], 'modules' => []],
-        // The map + list blocks: + the main class (renders), icons.php (list icons, SVG sprite) and the nb_NO
-        // catalogue (list and info-window strings). Handle `retail-locations` is frontend.js + frontend.css;
-        // Google Maps (`kaupang-retail-locations-google-maps`) is off-site, so not counted.
-        'locator' => ['files' => 5, 'handles' => ['retail-locations']],
+        // The map and the list, with the nb_NO catalogue. Google Maps itself is off-site, so not counted.
+        'locator' => ['files' => 10, 'handles' => ['retail-locations'], 'modules' => ['@kaupang/retail-locations/map']],
     ],
 ];

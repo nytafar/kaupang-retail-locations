@@ -1,132 +1,53 @@
-/**
- * Retail Locations - Admin JavaScript
- */
-(function($) {
+/** The location's editor: the map that shows and moves its pin, and the rows for contacts and hours. */
+(function () {
     'use strict';
 
-    var Admin = {
-        map: null,
-        marker: null,
+    const field = (name) => document.getElementById(`location_${name}`);
+    const [address, lat, lng] = ['address', 'lat', 'lng'].map(field);
+    const canvas = document.getElementById('location-map-preview');
 
-        init: function() {
-            this.initMap();
-            this.bindEvents();
-            this.initRepeaterFields();
-        },
-
-        initMap: function() {
-            var $mapPreview = $('#location-map-preview');
-            if (!$mapPreview.length || typeof google === 'undefined') return;
-
-            var lat = parseFloat($('#location_lat').val()) || 59.9139;
-            var lng = parseFloat($('#location_lng').val()) || 10.7522;
-
-            this.map = new google.maps.Map($mapPreview[0], {
-                zoom: 14,
-                center: { lat: lat, lng: lng }
-            });
-
-            if ($('#location_lat').val() && $('#location_lng').val()) {
-                this.setMarker({ lat: lat, lng: lng });
-            }
-
-            var self = this;
-            this.map.addListener('click', function(e) {
-                self.setMarker(e.latLng);
-                $('#location_lat').val(e.latLng.lat().toFixed(6));
-                $('#location_lng').val(e.latLng.lng().toFixed(6));
-            });
-        },
-
-        setMarker: function(position) {
-            if (this.marker) {
-                this.marker.setPosition(position);
-            } else {
-                this.marker = new google.maps.Marker({
-                    position: position,
-                    map: this.map,
-                    draggable: true
-                });
-
-                var self = this;
-                this.marker.addListener('dragend', function() {
-                    var pos = self.marker.getPosition();
-                    $('#location_lat').val(pos.lat().toFixed(6));
-                    $('#location_lng').val(pos.lng().toFixed(6));
-                });
-            }
-            this.map.setCenter(position);
-        },
-
-        geocodeAddress: function() {
-            var address = $('#location_address').val();
-            if (!address || typeof google === 'undefined') return;
-
-            var geocoder = new google.maps.Geocoder();
-            var self = this;
-
-            geocoder.geocode({ address: address }, function(results, status) {
-                if (status === 'OK' && results[0]) {
-                    var location = results[0].geometry.location;
-                    self.setMarker(location);
-                    $('#location_lat').val(location.lat().toFixed(6));
-                    $('#location_lng').val(location.lng().toFixed(6));
-                }
-            });
-        },
-
-        bindEvents: function() {
-            var self = this;
-
-            $('#location_address').on('blur', function() {
-                if (!$('#location_lat').val() || !$('#location_lng').val()) {
-                    self.geocodeAddress();
-                }
-            });
-
-            $('#location_lat, #location_lng').on('change', function() {
-                var lat = parseFloat($('#location_lat').val());
-                var lng = parseFloat($('#location_lng').val());
-                if (lat && lng && self.map) {
-                    self.setMarker({ lat: lat, lng: lng });
-                }
-            });
-        },
-
-        initRepeaterFields: function() {
-            var contactIndex = $('#location-contacts .contact-row').length;
-            var hoursIndex = $('#location-hours .hours-row').length;
-
-            $('#add-contact').on('click', function() {
-                var html = '<div class="contact-row">' +
-                    '<input type="text" name="location_contacts[' + contactIndex + '][label]" placeholder="Label" />' +
-                    '<input type="text" name="location_contacts[' + contactIndex + '][value]" placeholder="Value" />' +
-                    '<input type="url" name="location_contacts[' + contactIndex + '][link]" placeholder="Link (optional)" />' +
-                    '<button type="button" class="button remove-row">&times;</button>' +
-                    '</div>';
-                $('#location-contacts').append(html);
-                contactIndex++;
-            });
-
-            $('#add-hours').on('click', function() {
-                var html = '<div class="hours-row">' +
-                    '<input type="text" name="location_hours[' + hoursIndex + '][day]" placeholder="Day" />' +
-                    '<input type="text" name="location_hours[' + hoursIndex + '][open]" placeholder="Open" />' +
-                    '<input type="text" name="location_hours[' + hoursIndex + '][close]" placeholder="Close" />' +
-                    '<button type="button" class="button remove-row">&times;</button>' +
-                    '</div>';
-                $('#location-hours').append(html);
-                hoursIndex++;
-            });
-
-            $(document).on('click', '.remove-row', function() {
-                $(this).closest('.contact-row, .hours-row').remove();
-            });
-        }
-    };
-
-    $(document).ready(function() {
-        Admin.init();
+    document.querySelectorAll('[data-add-row]').forEach((button) => {
+        const rows = document.getElementById(button.dataset.addRow);
+        let next = rows.children.length;
+        button.addEventListener('click', () => {
+            const row = document.getElementById(`${button.dataset.addRow}-row`).content.cloneNode(true);
+            row.querySelectorAll('[name]').forEach((input) => { input.name = input.name.replace('[n]', `[${next}]`); });
+            next += 1;
+            rows.append(row);
+            rows.lastElementChild.querySelector('input').focus();
+        });
+        rows.addEventListener('click', (event) => event.target.closest('.remove-row')?.parentElement.remove());
     });
 
-})(jQuery);
+    if (!canvas || typeof google === 'undefined') {
+        return; // no key, or Google is down: the address is looked up when the location is saved
+    }
+
+    const typed = () => (lat.value && lng.value ? { lat: Number(lat.value.replace(',', '.')), lng: Number(lng.value.replace(',', '.')) } : null);
+    const map = new google.maps.Map(canvas, { zoom: 14, center: typed() || { lat: 59.9139, lng: 10.7522 } });
+    let marker = null;
+
+    const place = (position) => {
+        if (!marker) {
+            marker = new google.maps.Marker({ map, position, draggable: true });
+            marker.addListener('dragend', () => write(marker.getPosition()));
+        }
+        marker.setPosition(position);
+        map.setCenter(position);
+    };
+    const write = (position) => {
+        lat.value = position.lat().toFixed(6);
+        lng.value = position.lng().toFixed(6);
+        place(position);
+    };
+    const find = () => address.value.trim() && !typed() && new google.maps.Geocoder().geocode({ address: address.value }, (results, status) => {
+        if (status === 'OK' && results[0] && !typed()) {
+            write(results[0].geometry.location);
+        }
+    });
+
+    typed() ? place(typed()) : find();
+    map.addListener('click', (event) => write(event.latLng));
+    address.addEventListener('blur', find);
+    [lat, lng].forEach((input) => input.addEventListener('change', () => typed() && place(typed())));
+}());

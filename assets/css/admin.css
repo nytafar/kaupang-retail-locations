@@ -34,7 +34,7 @@ body {
 }
 
 /* Repeater Fields */
-.contact-row,
+.contacts-row,
 .hours-row {
     display: flex;
     gap: 10px;
@@ -42,26 +42,25 @@ body {
     align-items: center;
 }
 
-.contact-row input,
+.contacts-row input,
 .hours-row input {
     flex: 1;
 }
 
-.contact-row .remove-row,
+.contacts-row .remove-row,
 .hours-row .remove-row {
     flex: 0 0 auto;
     color: var(--rl-danger);
     border-color: var(--rl-danger);
 }
 
-.contact-row .remove-row:hover,
+.contacts-row .remove-row:hover,
 .hours-row .remove-row:hover {
     background: var(--rl-danger);
     color: var(--rl-danger-ink);
 }
 
-#add-contact,
-#add-hours {
+[data-add-row] {
     margin-top: 5px;
     margin-bottom: 20px;
 }

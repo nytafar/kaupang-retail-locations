@@ -8,39 +8,35 @@
  * Author URI: https://jellum.net
  * Text Domain: kaupang-retail-locations
  * Domain Path: /languages
- * Requires at least: 6.0
+ * Requires at least: 6.7
  * Requires PHP: 8.5
  * License: GPL-2.0-or-later
  *
  * @package Kaupang\RetailLocations
  */
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+declare(strict_types=1);
+
+defined('ABSPATH') || exit;
 
 define('KAUPANG_RETAIL_LOCATIONS_VERSION', '3.3.0');
 define('KAUPANG_RETAIL_LOCATIONS_FILE', __FILE__);
 define('KAUPANG_RETAIL_LOCATIONS_DIR', trailingslashit(plugin_dir_path(__FILE__)));
 define('KAUPANG_RETAIL_LOCATIONS_URI', trailingslashit(plugin_dir_url(__FILE__)));
 
-require_once KAUPANG_RETAIL_LOCATIONS_DIR . 'includes/Plugin.php';
+spl_autoload_register(static function (string $class): void {
+    if (str_starts_with($class, 'Kaupang\\RetailLocations\\')) {
+        $file = KAUPANG_RETAIL_LOCATIONS_DIR . 'includes/' . str_replace('\\', '/', substr($class, strlen('Kaupang\\RetailLocations\\'))) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
 
-/** The main class (renders, admin screens, AJAX) loads on first use, not at boot. */
-function kaupang_retail_locations()
-{
-    require_once KAUPANG_RETAIL_LOCATIONS_DIR . 'includes/class-kaupang-retail-locations.php';
-    require_once KAUPANG_RETAIL_LOCATIONS_DIR . 'includes/icons.php';
-    return Kaupang_Retail_Locations::get_instance();
-}
+add_action('plugins_loaded', [\Kaupang\RetailLocations\Plugin::class, 'boot']);
 
-add_action('plugins_loaded', array(\Kaupang\RetailLocations\Plugin::class, 'boot'));
-
-register_activation_hook(__FILE__, function () {
-    delete_option('retail_locations_flush_rewrite'); // pre-3.0.0 flag
+register_activation_hook(__FILE__, static function (): void {
     update_option('kaupang_retail_locations_flush_rewrite', true, false);
 });
 
-register_deactivation_hook(__FILE__, function () {
-    flush_rewrite_rules();
-});
+register_deactivation_hook(__FILE__, 'flush_rewrite_rules');
